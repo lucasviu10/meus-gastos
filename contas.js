@@ -133,7 +133,7 @@
     return c;
   }
   // Pagamento vindo do chat: só marca se aquele mês ainda não estiver pago neste celular
-  function pagarSeAberta(id, mes) {
+  function pagarSeAberta(id, mes, data) {
     garantir();
     const c = dados.contas.find(x => x.id === id);
     if (!c || !ehMes(mes) || restantes(c) <= 0 || difMes(c.proxMes, mes) < 0) return false;
@@ -141,6 +141,7 @@
     c.pagas++; c.proxMes = addMes(c.proxMes, 1);
     const desc = c.tipo === 'parcelada' ? `${c.nome} (${c.pagas}/${c.total})` : c.nome;
     const gid = lancarGasto(c.valor, desc, c.categoria);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(data || '')) { const g = dados.gastos.find(x => x.id === gid); if (g) g.data = data; }
     if (!Array.isArray(c.pagamentos)) c.pagamentos = [];
     c.pagamentos.push({ gastoId: gid, antes });
     return true;
