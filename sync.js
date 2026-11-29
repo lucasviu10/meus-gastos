@@ -63,6 +63,7 @@
         || (dados.contas || []).find(x => x.id === u.id) || (dados.compras || []).find(x => x.id === u.id)
         || (dados.negativacoes || []).find(x => x.id === u.id);
       if (!g) return;
+      if (u.pagarMes && window.compromissos) { window.compromissos.pagarSeAberta(u.id, u.pagarMes); extras++; return; }
       if (typeof u.acordo === 'boolean') g.acordo = u.acordo;
       if (typeof u.quitada === 'boolean') g.quitada = u.quitada;
       if (typeof u.obs === 'string') g.obs = u.obs.slice(0, 100);

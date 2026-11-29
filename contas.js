@@ -132,7 +132,20 @@
     else if ((x.fixa || x.parcelaAtual) && cartao) c.primeiraFatura = addMes(faturaAberta(cartao), -(Math.max(1, x.parcelaAtual | 0) - 1));
     return c;
   }
-  window.compromissos = { resumo, normalizar };
+  // Pagamento vindo do chat: só marca se aquele mês ainda não estiver pago neste celular
+  function pagarSeAberta(id, mes) {
+    garantir();
+    const c = dados.contas.find(x => x.id === id);
+    if (!c || !ehMes(mes) || restantes(c) <= 0 || difMes(c.proxMes, mes) < 0) return false;
+    const antes = { pagas: c.pagas, proxMes: c.proxMes };
+    c.pagas++; c.proxMes = addMes(c.proxMes, 1);
+    const desc = c.tipo === 'parcelada' ? `${c.nome} (${c.pagas}/${c.total})` : c.nome;
+    const gid = lancarGasto(c.valor, desc, c.categoria);
+    if (!Array.isArray(c.pagamentos)) c.pagamentos = [];
+    c.pagamentos.push({ gastoId: gid, antes });
+    return true;
+  }
+  window.compromissos = { resumo, normalizar, pagarSeAberta };
 
   // ---------- Aviso com "Desfazer" ----------
   let desfazerExtra = null, timer = null;
