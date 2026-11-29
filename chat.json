@@ -177,7 +177,8 @@
     }
   ],
   "apagar": [
-    "r-20261107-ademicon-540"
+    "r-20261107-ademicon-540",
+    "k-academia-cartao"
   ],
   "atualizar": [
     {
@@ -349,16 +350,6 @@
       "proxMes": "2026-11",
       "dia": 20,
       "categoria": "casa"
-    },
-    {
-      "id": "k-academia-cartao",
-      "nome": "academia (cartão)",
-      "tipo": "fixa",
-      "valor": 140,
-      "pagas": 0,
-      "proxMes": "2026-11",
-      "dia": 10,
-      "categoria": "saude"
     },
     {
       "id": "k-brasil-paralelo",
