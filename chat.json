@@ -142,7 +142,7 @@
       "valor": 142,
       "descricao": "fatura Nubank",
       "categoria": "contas",
-      "data": "2026-11-29",
+      "data": "2026-11-28",
       "origem": "conta"
     },
     {
@@ -150,7 +150,7 @@
       "valor": 8.73,
       "descricao": "manteiga de cacau",
       "categoria": "pessoal",
-      "data": "2026-11-29",
+      "data": "2026-11-28",
       "nota64": "RHJvZ2EgUmFpYQ=="
     },
     {
@@ -158,7 +158,7 @@
       "valor": 120,
       "descricao": "lazer",
       "categoria": "lazer",
-      "data": "2026-11-29",
+      "data": "2026-11-28",
       "nota64": "bW90ZWw="
     },
     {
@@ -166,6 +166,13 @@
       "valor": 19.9,
       "descricao": "Amazon Prime",
       "categoria": "assinaturas",
+      "data": "2026-11-29"
+    },
+    {
+      "id": "c-20261129-gasolina-60",
+      "valor": 60,
+      "descricao": "gasolina",
+      "categoria": "transporte",
       "data": "2026-11-29"
     }
   ],
@@ -249,7 +256,23 @@
     {
       "uid": "u-vivo-pago-2026-11",
       "id": "k-vivo",
-      "pagarMes": "2026-11"
+      "pagarMes": "2026-11",
+      "data": "2026-11-28"
+    },
+    {
+      "uid": "u-data-c-20261129-fatura-nubank-142",
+      "id": "c-20261129-fatura-nubank-142",
+      "data": "2026-11-28"
+    },
+    {
+      "uid": "u-data-c-20261129-manteiga-cacau-873",
+      "id": "c-20261129-manteiga-cacau-873",
+      "data": "2026-11-28"
+    },
+    {
+      "uid": "u-data-c-20261129-lazer-120",
+      "id": "c-20261129-lazer-120",
+      "data": "2026-11-28"
     }
   ],
   "entradas": [
