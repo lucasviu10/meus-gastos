@@ -220,7 +220,7 @@
       const varios = st === 'atrasada' && acumulado > c.valor + 0.001;
       const stTxt = { atrasada: `${icone('alerta', 13)} Venceu ${dataVenc} · atrasada há ${mesesAtraso} ${mesesAtraso === 1 ? 'mês' : 'meses'}${varios ? ` · acumulado ${brl(acumulado)}` : ''}`,
         pagar: `Vence ${dataVenc}`,
-        emdia: c.tipo === 'unica' ? `Vence ${pad(c.dia)}/${c.proxMes.slice(5)}` : `Paga ✓ · próxima em ${nomeMes(c.proxMes, true)}`, quitada: 'Quitada' }[st];
+        emdia: c.tipo === 'unica' ? `Vence ${dataVenc}` : (c.pagas || 0) === 0 ? `Começa ${dataVenc}` : `Paga ✓ · próxima ${dataVenc}`, quitada: 'Quitada' }[st];
       let extra = '';
       if (c.tipo === 'parcelada') {
         const pago = c.pagas * c.valor, total = c.total * c.valor;
