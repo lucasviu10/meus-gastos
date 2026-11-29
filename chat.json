@@ -465,6 +465,16 @@
       "proxMes": "2026-12",
       "dia": 21,
       "categoria": "contas"
+    },
+    {
+      "id": "k-amazon-prime",
+      "nome": "Amazon Prime",
+      "tipo": "fixa",
+      "valor": 19.9,
+      "pagas": 1,
+      "proxMes": "2026-12",
+      "dia": 28,
+      "categoria": "assinaturas"
     }
   ],
   "ajustes": [
