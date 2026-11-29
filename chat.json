@@ -136,6 +136,37 @@
       "categoria": "mc",
       "data": "2026-11-15",
       "nota64": "bWFjb25oYQ=="
+    },
+    {
+      "id": "c-20261129-fatura-nubank-142",
+      "valor": 142,
+      "descricao": "fatura Nubank",
+      "categoria": "contas",
+      "data": "2026-11-29",
+      "origem": "conta"
+    },
+    {
+      "id": "c-20261129-manteiga-cacau-873",
+      "valor": 8.73,
+      "descricao": "manteiga de cacau",
+      "categoria": "pessoal",
+      "data": "2026-11-29",
+      "nota64": "RHJvZ2EgUmFpYQ=="
+    },
+    {
+      "id": "c-20261129-lazer-120",
+      "valor": 120,
+      "descricao": "lazer",
+      "categoria": "lazer",
+      "data": "2026-11-29",
+      "nota64": "bW90ZWw="
+    },
+    {
+      "id": "c-20261129-amazon-prime-1990",
+      "valor": 19.9,
+      "descricao": "Amazon Prime",
+      "categoria": "assinaturas",
+      "data": "2026-11-29"
     }
   ],
   "apagar": [
@@ -214,6 +245,11 @@
       "quitada": true,
       "acordo": false,
       "obs": "Concluída com acordo (parcelas em Contas)"
+    },
+    {
+      "uid": "u-vivo-pago-2026-11",
+      "id": "k-vivo",
+      "pagarMes": "2026-11"
     }
   ],
   "entradas": [

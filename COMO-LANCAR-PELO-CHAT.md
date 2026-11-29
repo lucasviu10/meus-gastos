@@ -70,3 +70,4 @@ Acrescente nas listas `contas`, `cartoes` ou `compras` de `chat.json` (crie a li
 ## Negativações (Serasa)
 - Ficam FORA do saldo e das despesas. Acrescente em `negativacoes`: `{ "id": "n-credor", "credor": "...", "valor": 1500, "obs": "desde 2024" }`.
 - Só entram no plano se ele ligar "Somar no meu plano" no app.
+- Conta fixa/parcela paga ("paguei a Vivo"): acrescente em `atualizar` `{ "uid": "u-...", "id": "<id da conta>", "pagarMes": "AAAA-MM" }`. O app só marca se aquele mês ainda estiver em aberto no celular (não duplica).
