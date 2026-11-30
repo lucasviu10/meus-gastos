@@ -46,8 +46,8 @@
     }
     let cor, titulo, valor, sub;
     if (c.livreMes <= 0) {
-      cor = 'bad'; titulo = icone('alvo', 16) + ' Posso gastar hoje'; valor = brl(0);
-      sub = `Este mês não sobra para gastos extras. Faltam ${brl(-c.livreMes)} para fechar as contas.`;
+      cor = 'bad'; titulo = icone('alerta', 16) + ' Para fechar o mês, faltam'; valor = brl(-c.livreMes);
+      sub = `Hoje, só o essencial. Já contando o que vai entrar e as contas até o fim do mês.`;
     } else if (c.resta < 0) {
       cor = 'bad'; titulo = icone('alvo', 16) + ' Passei do valor de hoje'; valor = brl(-c.resta);
       sub = `Hoje o valor era ${brl(c.porDia)}. O de amanhã vai diminuir.`;

@@ -230,12 +230,18 @@ function itemLista(g, mostrarData) {
   let detalhe = '';
   if (aberto) {
     detalhe = editandoNota === g.id
-      ? `<div class="detalhe"><input class="nota-input" data-nota-input="${g.id}" value="${escapar(g.nota || '')}" placeholder="O que foi? (só aparece aqui)">
-          <button type="button" class="btn-pagar" data-salvar-nota="${g.id}">Salvar</button></div>`
-      : `<div class="detalhe"><span>${g.nota ? `🔒 ${escapar(g.nota)}` : '<span class="sub">Sem detalhe</span>'}</span>
-          <span class="sub">${c.emoji} ${c.nome} · ${dataLegivel(g.data)}</span>
-          ${Array.isArray(g.itens) && g.itens.length ? `<span class="itens-nota">🧾 ${g.itens.map(escapar).join('<br>')}</span>` : ''}
-          <button type="button" class="btn-link" data-editar-nota="${g.id}">✏️ ${g.nota ? 'Editar' : 'Adicionar'} detalhe</button></div>`;
+      ? `<div class="detalhe editar-gasto" data-form-gasto="${g.id}">
+          <label>Valor<input data-ed="valor" inputmode="decimal" value="${String(g.valor).replace('.', ',')}"></label>
+          <label>Descrição<input data-ed="descricao" value="${escapar(g.descricao)}"></label>
+          <label>Categoria<select data-ed="categoria">${CATEGORIAS.map(x => `<option value="${x.id}"${x.id === g.categoria ? ' selected' : ''}>${x.nome}</option>`).join('')}</select></label>
+          <label>Data<input data-ed="data" type="date" value="${g.data}"></label>
+          <label>Detalhe escondido<input data-ed="nota" value="${escapar(g.nota || '')}" placeholder="opcional, só aparece aqui"></label>
+          <div class="linha-botoes"><button type="button" class="btn-sec" data-cancelar-edicao>Cancelar</button>
+          <button type="button" class="btn-pagar" data-salvar-nota="${g.id}">Salvar</button></div></div>`
+      : `<div class="detalhe"><span>${g.nota ? `${icone('etiqueta', 14)} ${escapar(g.nota)}` : '<span class="sub">Sem detalhe</span>'}</span>
+          <span class="sub">${iconeCat(c, 13)} ${c.nome} · ${dataLegivel(g.data)}</span>
+          ${Array.isArray(g.itens) && g.itens.length ? `<span class="itens-nota">${icone('recibo', 13)} ${g.itens.map(escapar).join('<br>')}</span>` : ''}
+          <button type="button" class="btn-link" data-editar-nota="${g.id}">${icone('lapis', 13)} Editar gasto</button></div>`;
   }
   return `<li class="item${aberto ? ' aberto' : ''}" data-gid="${g.id}">
     <span class="emoji">${iconeCat(c, 18)}</span>
@@ -260,12 +266,24 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-del]');
   if (b) { remover(b.dataset.del); return; }
   const ed = e.target.closest('[data-editar-nota]');
-  if (ed) { editandoNota = ed.dataset.editarNota; desenharTudo(); const i = document.querySelector(`[data-nota-input="${editandoNota}"]`); if (i) i.focus(); return; }
+  if (ed) { editandoNota = ed.dataset.editarNota; desenharTudo(); const i = document.querySelector(`[data-form-gasto="${editandoNota}"] [data-ed="valor"]`); if (i) i.focus(); return; }
+  if (e.target.closest('[data-cancelar-edicao]')) { editandoNota = null; desenharTudo(); return; }
   const sv = e.target.closest('[data-salvar-nota]');
   if (sv) {
-    const g = dados.gastos.find(x => x.id === sv.dataset.salvarNota);
-    const i = document.querySelector(`[data-nota-input="${sv.dataset.salvarNota}"]`);
-    if (g && i) { const v = i.value.trim(); if (v) g.nota = v.slice(0, 120); else delete g.nota; salvar(); }
+    const id = sv.dataset.salvarNota;
+    const g = dados.gastos.find(x => x.id === id);
+    const f = document.querySelector(`[data-form-gasto="${id}"]`);
+    if (g && f) {
+      const campo = n => f.querySelector(`[data-ed="${n}"]`).value.trim();
+      const v = valorDeTexto(campo('valor'));
+      if (!(v > 0)) { f.querySelector('[data-ed="valor"]').focus(); return; }
+      g.valor = v;
+      g.descricao = campo('descricao').slice(0, 80) || CAT[campo('categoria')].nome;
+      if (CAT[campo('categoria')]) g.categoria = campo('categoria');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(campo('data'))) g.data = campo('data');
+      const nota = campo('nota'); if (nota) g.nota = nota.slice(0, 120); else delete g.nota;
+      salvar();
+    }
     editandoNota = null; desenharTudo(); return;
   }
   if (e.target.closest('.detalhe')) return;
@@ -279,9 +297,10 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.matches('[data-nota-input]')) {
+  const f = e.key === 'Enter' && e.target.closest('[data-form-gasto]');
+  if (f && e.target.matches('input')) {
     e.preventDefault();
-    document.querySelector(`[data-salvar-nota="${e.target.dataset.notaInput}"]`).click();
+    f.querySelector('[data-salvar-nota]').click();
   }
 });
 
@@ -412,7 +431,7 @@ desenharChips(null);
 desenharTudo();
 
 // ---------- Funcionar como app / offline ----------
-const VERSAO_APP = '37';
+const VERSAO_APP = '38';
 if ('serviceWorker' in navigator) {
   const jaTinha = !!navigator.serviceWorker.controller;
   let recarregou = false;

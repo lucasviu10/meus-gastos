@@ -145,3 +145,8 @@ h2 { font-size: 12px; letter-spacing: .08em; font-weight: 650; }
 .modo-lancar button.sel { background: var(--card); color: var(--bad); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .modo-lancar.entrada button.sel { color: var(--ok); }
 #linha-previsto { margin: 0 0 12px !important; }
+.editar-gasto { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px 10px !important; padding-left: 0 !important; }
+.editar-gasto label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.editar-gasto label:nth-child(2), .editar-gasto label:nth-child(5), .editar-gasto .linha-botoes { grid-column: 1 / -1; }
+.editar-gasto input, .editar-gasto select { width: 100%; font-size: 16px; padding: 10px; border: 0; border-radius: 10px; background: var(--card); color: var(--text); font-family: inherit; }
+#btn-ir-assistente { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }

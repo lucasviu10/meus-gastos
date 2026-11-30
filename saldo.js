@@ -51,7 +51,7 @@
         <span>Comecei ${d}/${m}</span><b>${brl(s.inicial)}</b>
         <span>${icone('mais', 13)} Entrou</span><b class="ok">${brl(s.entrou)}</b>
         <span>${icone('menos', 13)} Saiu</span><b>${brl(s.saiu)}</b>
-        ${s.ajuste ? `<span>${icone('ajuste', 13)} Ajuste</span><b>${s.ajuste > 0 ? '+' : '−'}${brl(Math.abs(s.ajuste))}</b>` : ''}
+        ${s.ajuste < 0 ? `<span>${icone('alerta', 13)} Saiu sem registro</span><b class="bad">−${brl(-s.ajuste)}</b>` : s.ajuste > 0 ? `<span>${icone('ajuste', 13)} Entrou sem registro</span><b>+${brl(s.ajuste)}</b>` : ''}
         ${s.empresa ? `<span>${icone('empresa', 13)} Na empresa</span><b class="${s.empresa > 0 ? 'ok' : ''}">${s.empresa > 0 ? '+' : '−'}${brl(Math.abs(s.empresa))}</b>` : ''}
       </div>`;
     const receberEmp = (dados.empresa && Array.isArray(dados.empresa.aReceber)) ? dados.empresa.aReceber : [];
@@ -69,6 +69,7 @@
       if (s.aPagar > 0) partes.push(`− ${brl(s.aPagar)} de contas`);
       html += `<p class="saldo-depois">Previsão para o fim do mês (${partes.join(' ')}): <b class="${s.previsao < 0 ? 'bad' : 'ok'}">${brl(s.previsao)}</b></p>`;
     }
+    if (s.ajuste < -0.01) html += `<p class="saldo-depois">${icone('alerta', 13)} <b>${brl(-s.ajuste)}</b> saíram sem ser lançados. Lance na hora, no caixa: é o que deixa o saldo certo sem ajuste.</p>`;
     el.innerHTML = html;
   }
 
@@ -239,9 +240,6 @@
       dados.aReceber.push({ id: x.id, valor: r2(Number(x.valor)), descricao: String(x.descricao || 'a receber').slice(0, 60) });
       n++;
     });
-    // reajuste: lança a diferença para o saldo bater com o valor real informado
-    const pendentesAjuste = (Array.isArray(remoto.ajustes) ? remoto.ajustes : [])
-      .filter(a => a && typeof a.id === 'string' && !vistos.has(a.id) && Number.isFinite(Number(a.alvo)));
     const si = remoto.saldoInicial;
     if (si && Number(si.valor) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(si.data || '') && remoto.saldoEm && remoto.saldoEm > (dados.saldoEm || '')) {
       dados.saldoInicial = { valor: r2(Number(si.valor)), data: si.data };
@@ -249,16 +247,23 @@
       preencherAjustes();
       n++;
     }
-    pendentesAjuste.forEach(a => {
-      vistos.add(a.id); dados.importados.push(a.id);
-      const atual = calcular();
-      if (!atual) return;
-      const dif = r2(Number(a.alvo) - atual.agora);
-      if (dif === 0) return;
-      dados.entradas.push({ id: a.id, valor: dif, descricao: String(a.descricao || 'ajuste').slice(0, 60),
-        data: isoDia(new Date()), criado: new Date().toISOString(), ajuste: true });
-      n++;
-    });
+    return n;
+  };
+  // reajuste de saldo: roda por ÚLTIMO, depois de tudo o que veio do chat (gastos, contas pagas, correções)
+  window.saldoAplicarAjustes = function (remoto, vistos) {
+    let n = 0;
+    (Array.isArray(remoto.ajustes) ? remoto.ajustes : [])
+      .filter(a => a && typeof a.id === 'string' && !vistos.has(a.id) && Number.isFinite(Number(a.alvo)))
+      .forEach(a => {
+        vistos.add(a.id); dados.importados.push(a.id);
+        const atual = calcular();
+        if (!atual) return;
+        const dif = r2(Number(a.alvo) - atual.agora);
+        if (dif === 0) return;
+        dados.entradas.push({ id: a.id, valor: dif, descricao: String(a.descricao || 'ajuste').slice(0, 60),
+          data: isoDia(new Date()), criado: new Date().toISOString(), ajuste: true });
+        n++;
+      });
     return n;
   };
 

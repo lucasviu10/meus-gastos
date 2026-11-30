@@ -13,6 +13,8 @@
   if ($('btn-nota-camera')) $('btn-nota-camera').innerHTML = `${icone('camera', 18)} Tirar foto da nota`;
   if ($('btn-nota')) $('btn-nota').innerHTML = `${icone('galeria', 18)} Galeria`;
 
+  if ($('btn-ir-assistente')) $('btn-ir-assistente').addEventListener('click', () => document.querySelector('.abas button[data-tab="assistente"]').click());
+
   // vibração curta ao salvar (só em celulares que suportam)
   const vibrar = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
   ['form-gasto', 'form-agora', 'form-compra', 'form-emp'].forEach(id => { const f = $(id); if (f) f.addEventListener('submit', vibrar); });

@@ -91,6 +91,7 @@
       if (campo) campo.value = String(orc).replace('.', ',');
     }
 
+    if (window.saldoAplicarAjustes) extras += window.saldoAplicarAjustes(remoto, vistos);
     if (novos || removidos || extras || orc > 0) { salvar(); desenharTudo(); }
     if (novos) avisar(`💬 ${novos} gasto(s) do chat chegaram: ${brl(soma)}`);
     else if (extras) avisar(`💬 ${extras} atualização(ões) chegaram do chat`);
