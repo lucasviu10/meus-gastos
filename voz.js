@@ -67,6 +67,11 @@
     }
 
     abrirAba('lancar');
+    // vários itens numa frase: "uma pizza de 50 e um sorvete de 30" -> dois gastos
+    if (!/(^|\s)(recebi|entrou|caiu|ganhei)(\s|$)|vai entrar|a receber|falta entrar/.test(sa)) {
+      const itens = dividirItens(texto);
+      if (itens.length >= 2) { lancarVarios(itens); return; }
+    }
     // entrada de dinheiro ("recebi 745 do décimo") segue como foi dita; gasto sai no padrão "O que é + valor"
     const ehEntradaFalada = /(^|\s)(recebi|entrou|caiu|ganhei)(\s|$)|vai entrar|a receber|falta entrar/.test(sa);
     if (ehEntradaFalada) {
@@ -86,6 +91,49 @@
       falar('Anotado: ' + t.replace(/R\$\s?([\d.,]+)/, (_, v) => reais(valorDeTexto(v))));
     }
   }
+
+  // Separa os itens pelos valores. Se a frase começa pelo item ("pizza de 50, sorvete de 30"),
+  // cada valor fica com o texto de antes; se começa pelo valor ("50 de pizza e 30 de sorvete"), com o de depois.
+  const VALOR = /(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/gi;
+  function dividirItens(texto) {
+    let data = '';
+    const t = texto.replace(/(^|\s)(anteontem|ontem|hoje)(?=\s|$)/i, (m, a, d) => { data = ' ' + d; return ' '; })
+      .replace(/(^|\s)(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)(?=\s|$)/, (m, a, d) => { data = ' ' + d; return ' '; });
+    const valores = [...t.matchAll(VALOR)];
+    if (valores.length < 2) return [];
+    const partes = []; let ini = 0;
+    valores.forEach(m => { partes.push(t.slice(ini, m.index)); ini = m.index + m[0].length; });
+    partes.push(t.slice(ini));
+    const util = x => interpretar('1 ' + x).descricao.trim().length > 0;
+    const antes = util(partes[0]);
+    return valores.map((m, i) => {
+      const desc = antes ? partes[i] : partes[i + 1];
+      const r = interpretar(`${desc} ${m[1]}${data}`);
+      return r.valor > 0 ? r : null;
+    }).filter(Boolean);
+  }
+  let desfazerVoz = null;
+  function lancarVarios(itens) {
+    const ids = [];
+    itens.forEach(r => {
+      const g = adicionar(`${r.descricao || CAT[r.categoria].nome} ${String(r.valor).replace('.', ',')} ${r.data.slice(8)}/${r.data.slice(5, 7)}`, r.categoria);
+      if (g) ids.push(g.id);
+    });
+    salvar(); desenharTudo();
+    const lancados = dados.gastos.filter(g => ids.includes(g.id));
+    preview.innerHTML = lancados.map(g => `✓ <strong>${escapar(g.descricao)}</strong> — ${brl(g.valor)} · ${CAT[g.categoria].nome}`).join('<br>');
+    ultimoId = null; desfazerVoz = ids;
+    const total = lancados.reduce((t, g) => t + g.valor, 0);
+    document.getElementById('toast-text').textContent = `✓ ${lancados.length} gastos lançados: ${brl(total)}`;
+    document.getElementById('toast-undo').hidden = false; document.getElementById('toast').hidden = false;
+    setTimeout(() => { document.getElementById('toast').hidden = true; desfazerVoz = null; }, 7000);
+    falar(`Anotados ${lancados.length} gastos: ` + lancados.map(g => `${g.descricao}, ${reais(g.valor)}`).join('; '));
+  }
+  document.getElementById('toast-undo').addEventListener('click', () => {
+    if (!desfazerVoz) return;
+    dados.gastos = dados.gastos.filter(g => !desfazerVoz.includes(g.id));
+    desfazerVoz = null; salvar(); desenharTudo(); preview.textContent = 'Lançamentos desfeitos.';
+  });
 
   function parar() {
     ouvindo = false;
@@ -128,4 +176,5 @@
   // deixa a função de limpeza visível para testes
   window.__limparFala = limparFala;
   window.__processarFala = processar;
+  window.__dividirItens = dividirItens;
 })();
