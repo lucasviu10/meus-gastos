@@ -199,8 +199,15 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     setTimeout(() => { $('nuvem-copiar').textContent = 'Copiar texto'; }, 2500);
   });
 
-  if (cfg.url) $('nuvem-url').value = cfg.url;
-  if (cfg.chave) $('nuvem-chave').value = cfg.chave;
+  // projeto do Lucas já preparado: só falta e-mail e senha (a chave anon é pública por natureza; a proteção é a RLS)
+  const PADRAO_URL = 'https://janvqfbjxgfslwxzlurd.supabase.co';
+  const PADRAO_CHAVE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphbnZxZmJqeGdmc2x3eHpsdXJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzNTE1NzQsImV4cCI6MjEwOTkyNzU3NH0.cWZ9NZpXCqG8uRuTQBWAxavFjnmx3ABDgNHeakAgbew';
+  $('nuvem-url').value = cfg.url || PADRAO_URL;
+  $('nuvem-chave').value = cfg.chave || PADRAO_CHAVE;
+  if ($('nuvem-url').value === PADRAO_URL) {
+    ['nuvem-url', 'nuvem-chave'].forEach(id => { $(id).hidden = true; const l = document.querySelector(`label[for="${id}"]`); if (l) l.hidden = true; });
+    const ajuda = document.querySelector('.nuvem-ajuda'); if (ajuda) ajuda.hidden = true;
+  }
   if (cfg.email) $('nuvem-email').value = cfg.email;
   telas();
   if (ligada()) { mostrarLigada(); puxar(); }

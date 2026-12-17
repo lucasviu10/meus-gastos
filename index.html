@@ -229,6 +229,20 @@
           <input id="arquivo-import" type="file" accept="application/json" hidden>
         </div>
       </div>
+
+      <div class="card zerar">
+        <p class="rotulo"><i data-i="alerta"></i> Começar do zero</p>
+        <p class="sub sub-topo">Apaga gastos, entradas, contas, cartões, empresa (movimentos) e negativações. O nome e o CNPJ da empresa ficam. Antes, o app baixa um backup sozinho.</p>
+        <button id="btn-zerar" type="button" class="btn-sec largo">Zerar todos os dados</button>
+        <div id="zerar-confirma" hidden>
+          <label for="zerar-texto">Para confirmar, digite <b>ZERAR</b></label>
+          <input id="zerar-texto" type="text" autocomplete="off" autocapitalize="characters">
+          <div class="linha-botoes">
+            <button id="zerar-cancelar" type="button" class="btn-sec">Cancelar</button>
+            <button id="zerar-ok" type="button" class="btn-primary btn-perigo" disabled>Apagar tudo</button>
+          </div>
+        </div>
+      </div>
     </section>
     <!-- ABA CONTAS -->
     <section id="tab-contas" class="tab">
@@ -432,5 +446,6 @@
   <script src="nota.js"></script>
   <script src="nuvem.js"></script>
   <script src="visual.js"></script>
+  <script src="zerar.js"></script>
 </body>
 </html>

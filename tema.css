@@ -150,3 +150,8 @@ h2 { font-size: 12px; letter-spacing: .08em; font-weight: 650; }
 .editar-gasto label:nth-child(2), .editar-gasto label:nth-child(5), .editar-gasto .linha-botoes { grid-column: 1 / -1; }
 .editar-gasto input, .editar-gasto select { width: 100%; font-size: 16px; padding: 10px; border: 0; border-radius: 10px; background: var(--card); color: var(--text); font-family: inherit; }
 #btn-ir-assistente { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; }
+.zerar { border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); box-shadow: none; }
+.zerar .rotulo { color: var(--bad); }
+#btn-zerar { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.btn-perigo { background: var(--bad) !important; }
+#zerar-confirma input { width: 100%; }
