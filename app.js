@@ -99,9 +99,16 @@ function interpretar(texto) {
 
 // Deixa a descrição curta: "coloca lá na saúde tadalafila" -> "tadalafila" (categoria Saúde)
 const NOMES_CATEGORIA = { alimentacao: 'alimentacao', comida: 'alimentacao', transporte: 'transporte', casa: 'casa',
-  saude: 'saude', lazer: 'lazer', compras: 'compras', contas: 'contas', conta: 'contas', outros: 'outros', mc: 'mc' };
+  saude: 'saude', lazer: 'lazer', compras: 'compras', contas: 'contas', conta: 'contas', outros: 'outros', mc: 'mc',
+  assinatura: 'assinaturas', assinaturas: 'assinaturas', pessoal: 'pessoal', beleza: 'pessoal' };
+// verbo falado que já diz o que foi: "abasteci 60" -> "Gasolina"
+const VERBO_COISA = { abasteci: 'gasolina', abastecer: 'gasolina', abasteceu: 'gasolina', almocei: 'almoço', jantei: 'janta',
+  lanchei: 'lanche', estacionei: 'estacionamento', cortei: 'corte', tomei: '' };
 const COMANDOS = new Set(['coloca', 'coloque', 'colocar', 'anota', 'anote', 'anotar', 'lanca', 'lance', 'lancar', 'registra',
-  'registre', 'bota', 'boto', 'poe', 'gastei', 'paguei', 'gasto', 'reais', 'real', 'conto', 'contos', 'pila']);
+  'registre', 'bota', 'boto', 'poe', 'gastei', 'paguei', 'gasto', 'reais', 'real', 'conto', 'contos', 'pila',
+  'comprei', 'compramos', 'comprou', 'peguei', 'pedi', 'fiz', 'botei', 'coloquei', 'gastamos', 'pagamos', 'pago', 'saiu',
+  'custou', 'ficou', 'centavos', 'r$', 'quase', 'mais', 'menos', 'agorinha', 'acabei', 'acabou',
+  'pagar', 'pagando', 'comprar', 'comprando', 'gastar', 'gastando', 'lancar', 'anotar', 'fui', 'fomos', 'passei', 'dei']);
 const ENCHIMENTO = new Set(['la', 'ai', 'aqui', 'ali', 'na', 'no', 'nas', 'nos', 'de', 'do', 'da', 'dos', 'das', 'em', 'com',
   'pro', 'pra', 'para', 'por', 'pelo', 'pela', 'o', 'a', 'os', 'as', 'um', 'uma', 'uns', 'umas', 'que', 'eu', 'me', 'mim',
   'meu', 'minha', 'e', 'foi', 'foram', 'deu', 'tipo', 'entao', 'ne', 'tambem', 'so', 'isso', 'esse', 'essa', 'categoria',
@@ -118,11 +125,12 @@ function simplificar(texto) {
     // categoria dita no fim: "50 tadalafila saúde" (casa/conta ficam, podem ser parte do nome)
     if (cat && i === palavras.length - 1 && i > 0 && !['casa', 'conta', 'contas', 'mc'].includes(sa(w))) { categoriaDita = cat; return false; }
     return !COMANDOS.has(sa(w));
-  });
+  }).map(w => (sa(w) in VERBO_COISA ? VERBO_COISA[sa(w)] : w)).filter(Boolean);
   // tira palavras de enchimento do começo e do fim (o meio fica: "café da manhã")
   while (palavras.length && ENCHIMENTO.has(sa(palavras[0]))) palavras.shift();
   while (palavras.length && ENCHIMENTO.has(sa(palavras[palavras.length - 1]))) palavras.pop();
-  const descricao = palavras.slice(0, 5).join(' ').toLowerCase();
+  let descricao = palavras.slice(0, 4).join(' ').toLowerCase();
+  descricao = descricao.charAt(0).toUpperCase() + descricao.slice(1); // padrão: "Pizza", "Corte de cabelo"
   return { descricao, categoriaDita };
 }
 const PALAVRAS_MC = /(^|\s)(mc|maconha|seda|sedas|beck|erva|piteira|dichavador|baseado)(\s|$)/;
@@ -431,7 +439,7 @@ desenharChips(null);
 desenharTudo();
 
 // ---------- Funcionar como app / offline ----------
-const VERSAO_APP = '39';
+const VERSAO_APP = '40';
 if ('serviceWorker' in navigator) {
   const jaTinha = !!navigator.serviceWorker.controller;
   let recarregou = false;

@@ -67,7 +67,18 @@
     }
 
     abrirAba('lancar');
-    entrada.value = texto;
+    // entrada de dinheiro ("recebi 745 do décimo") segue como foi dita; gasto sai no padrão "O que é + valor"
+    const ehEntradaFalada = /(^|\s)(recebi|entrou|caiu|ganhei)(\s|$)|vai entrar|a receber|falta entrar/.test(sa);
+    if (ehEntradaFalada) {
+      entrada.value = texto;
+    } else {
+      const r = interpretar(texto);
+      if (!(r.valor > 0)) { preview.textContent = `Ouvi "${fala}", mas faltou o valor.`; return; }
+      const hoje = isoDia(new Date());
+      const data = r.data !== hoje ? ' ' + r.data.slice(8) + '/' + r.data.slice(5, 7) : '';
+      entrada.value = `${r.descricao || CAT[r.categoria].nome} ${String(r.valor).replace('.', ',')}${data}`;
+      catEscolhida = r.categoria; // a categoria certa vai junto, mesmo que tenha sido dita ("na saúde")
+    }
     atualizarPreview();
     if (!document.getElementById('btn-salvar').disabled) {
       document.getElementById('form-gasto').requestSubmit();
