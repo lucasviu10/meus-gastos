@@ -12,12 +12,66 @@
     document.querySelectorAll('#tipo-gasto [data-tg]').forEach(b => b.classList.toggle('sel', b.dataset.tg === tipo));
     $('grupo-tg-fixo').hidden = tipo !== 'fixo';
     $('grupo-tg-parc').hidden = tipo !== 'parcelado';
+    $('grupo-tg-agendar').hidden = tipo !== 'agendar';
+    $('btn-salvar').textContent = tipo === 'agendar' ? 'Agendar conta' : 'Salvar';
+    if (tipo === 'agendar') infoAgendar();
   }
+
+  // ---- "A vencer": lança uma conta futura, sem tirar do saldo agora ----
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function proximoDia(n) { // a próxima vez que cai o dia n (hoje não conta)
+    const h = new Date(); let d = new Date(h.getFullYear(), h.getMonth(), n);
+    if (d <= h) d = new Date(h.getFullYear(), h.getMonth() + 1, n);
+    return d;
+  }
+  function infoAgendar() {
+    const d = $('tg-data').value;
+    document.querySelectorAll('#grupo-tg-agendar [data-atalho]').forEach(b => b.classList.toggle('sel', b.dataset.alvo === d));
+    $('tg-agendar-info').textContent = d ? `Vai para Contas com vencimento em ${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}. Não sai do saldo agora.` : 'Escolha o dia do vencimento.';
+  }
+  document.querySelectorAll('#grupo-tg-agendar [data-atalho]').forEach(b => {
+    const a = b.dataset.atalho;
+    const d = a === '1' ? new Date(Date.now() + 864e5) : proximoDia(+a.slice(1));
+    b.dataset.alvo = iso(d);
+    b.addEventListener('click', () => { $('tg-data').value = b.dataset.alvo; infoAgendar(); });
+  });
+  $('tg-data').addEventListener('input', infoAgendar);
+  $('tg-data').addEventListener('change', infoAgendar);
+  let ultimaAgendada = null;
+  $('form-gasto').addEventListener('submit', e => {
+    if (tipo !== 'agendar' || $('modo-lancar').classList.contains('entrada')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const r = interpretar($('entrada').value);
+    const d = $('tg-data').value;
+    if (!(r.valor > 0)) { $('toast-text').textContent = 'Falta o valor da conta.'; $('toast').hidden = false; return; }
+    if (!d) { infoAgendar(); $('tg-data').focus(); return; }
+    let cat = (typeof catEscolhida !== 'undefined' && catEscolhida) || r.categoria;
+    if (cat === 'outros') cat = 'contas';
+    const conta = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      nome: r.descricao || CAT[cat].nome, tipo: 'unica', valor: Math.round(r.valor * 100) / 100,
+      categoria: cat, total: 1, pagas: 0, proxMes: d.slice(0, 7), dia: +d.slice(8) };
+    if (!Array.isArray(dados.contas)) dados.contas = [];
+    dados.contas.push(conta); ultimaAgendada = conta.id;
+    $('entrada').value = ''; catEscolhida = null; ultimoId = null; ultimaContaId = null;
+    salvar(); desenharTudo();
+    if (typeof atualizarPreview === 'function') atualizarPreview();
+    $('toast-text').textContent = `✓ ${conta.nome} · ${brl(conta.valor)} · vence ${d.slice(8)}/${d.slice(5, 7)} (em Contas)`;
+    $('toast-undo').hidden = false; $('toast').hidden = false;
+    setTimeout(() => { $('toast').hidden = true; }, 6000);
+    tipo = 'agora'; $('tg-data').value = ''; mostrar();
+  }, true);
+  $('toast-undo').addEventListener('click', () => {
+    if (!ultimaAgendada) return;
+    dados.contas = (dados.contas || []).filter(c => c.id !== ultimaAgendada);
+    ultimaAgendada = null; salvar(); desenharTudo(); $('toast').hidden = true;
+  });
+  $('form-gasto').addEventListener('submit', () => { if (tipo !== 'agendar') ultimaAgendada = null; }, true);
   $('tipo-gasto').addEventListener('click', e => {
     const b = e.target.closest('[data-tg]'); if (!b) return;
     tipo = b.dataset.tg; mostrar();
     if (tipo === 'fixo' && !$('tg-dia').value) $('tg-dia').value = new Date().getDate();
     if (tipo === 'parcelado' && !$('tg-dia-p').value) $('tg-dia-p').value = new Date().getDate();
+    if (tipo === 'agendar' && !$('tg-data').value) { $('tg-data').value = document.querySelector('[data-atalho="1"]').dataset.alvo; infoAgendar(); }
   });
 
   const form = $('form-gasto');

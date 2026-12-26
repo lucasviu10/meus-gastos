@@ -45,10 +45,24 @@
         <div id="preview" class="preview">Digite o valor e o que foi.</div>
         <label class="check" id="linha-previsto" hidden><input id="entrada-prevista" type="checkbox"> Ainda vai entrar (não caiu)</label>
         <div id="chips" class="chips"></div>
-        <div class="segmento tres" id="tipo-gasto" role="radiogroup" aria-label="Esse gasto se repete?">
+        <div class="segmento quatro" id="tipo-gasto" role="radiogroup" aria-label="Esse gasto se repete?">
           <button type="button" data-tg="agora" class="sel">Só agora</button>
           <button type="button" data-tg="fixo"><i data-i="repetir"></i> Fixo</button>
           <button type="button" data-tg="parcelado"><i data-i="parcelas"></i> Parcelado</button>
+          <button type="button" data-tg="agendar"><i data-i="calendario"></i> A vencer</button>
+        </div>
+        <div id="grupo-tg-agendar" class="linha-tg agendar" hidden>
+          <label for="tg-data">Vence em</label>
+          <input id="tg-data" type="date">
+          <div class="atalhos-data">
+            <button type="button" data-atalho="1">Amanhã</button>
+            <button type="button" data-atalho="d5">Dia 5</button>
+            <button type="button" data-atalho="d10">Dia 10</button>
+            <button type="button" data-atalho="d15">Dia 15</button>
+            <button type="button" data-atalho="d20">Dia 20</button>
+            <button type="button" data-atalho="d25">Dia 25</button>
+          </div>
+          <p id="tg-agendar-info" class="sub"></p>
         </div>
         <div id="grupo-tg-fixo" class="linha-tg" hidden>
           <label for="tg-dia">Vence todo dia</label>

@@ -161,9 +161,9 @@
     $('linha-previsto').hidden = !ent;
     ['chips', 'tipo-gasto'].forEach(id => { $(id).hidden = ent; });
     document.querySelector('.linha-nota').hidden = ent;
-    if (ent) { $('grupo-tg-fixo').hidden = true; $('grupo-tg-parc').hidden = true; }
+    if (ent) { $('grupo-tg-fixo').hidden = true; $('grupo-tg-parc').hidden = true; $('grupo-tg-agendar').hidden = true; }
     else { const tg = document.querySelector('#tipo-gasto .sel'); if (tg) tg.click(); }
-    $('btn-salvar').textContent = ent ? 'Salvar entrada' : 'Salvar';
+    if (ent) $('btn-salvar').textContent = 'Salvar entrada';
     $('entrada').dispatchEvent(new Event('input'));
   }
   $('modo-lancar').addEventListener('click', e => {
