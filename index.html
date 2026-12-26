@@ -62,6 +62,15 @@
             <button type="button" data-atalho="d20">Dia 20</button>
             <button type="button" data-atalho="d25">Dia 25</button>
           </div>
+          <div class="repete-agendar" role="radiogroup" aria-label="Repete?">
+            <button type="button" data-rep="unica" class="sel">Uma vez</button>
+            <button type="button" data-rep="fixa">Todo mês</button>
+            <button type="button" data-rep="parcelada">Parcelado</button>
+          </div>
+          <div id="linha-ag-parc" class="linha-ag-parc" hidden>
+            <input id="tg-ag-total" type="number" inputmode="numeric" min="2" placeholder="12">
+            <label for="tg-ag-total">parcelas (o valor digitado é de cada parcela)</label>
+          </div>
           <p id="tg-agendar-info" class="sub"></p>
         </div>
         <div id="grupo-tg-fixo" class="linha-tg" hidden>

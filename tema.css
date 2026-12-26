@@ -165,3 +165,9 @@ h2 { font-size: 12px; letter-spacing: .08em; font-weight: 650; }
 .atalhos-data button { border: 1.5px solid var(--line); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 14px; }
 .atalhos-data button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
 #tg-agendar-info { width: 100%; margin: 0; }
+
+.repete-agendar { display: flex; gap: 6px; width: 100%; margin-top: 4px; }
+.repete-agendar button { flex: 1; border: 1.5px solid var(--line); background: var(--card, #fff); color: var(--text); border-radius: 10px; padding: 9px 4px; font-size: 14px; font-weight: 600; }
+.repete-agendar button.sel { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.linha-ag-parc { display: flex; align-items: center; gap: 8px; width: 100%; }
+.linha-ag-parc label { font-size: 14px; }

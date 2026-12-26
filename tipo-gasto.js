@@ -24,11 +24,25 @@
     if (d <= h) d = new Date(h.getFullYear(), h.getMonth() + 1, n);
     return d;
   }
+  let repete = 'unica';
   function infoAgendar() {
     const d = $('tg-data').value;
     document.querySelectorAll('#grupo-tg-agendar [data-atalho]').forEach(b => b.classList.toggle('sel', b.dataset.alvo === d));
-    $('tg-agendar-info').textContent = d ? `Vai para Contas com vencimento em ${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}. Não sai do saldo agora.` : 'Escolha o dia do vencimento.';
+    document.querySelectorAll('#grupo-tg-agendar [data-rep]').forEach(b => b.classList.toggle('sel', b.dataset.rep === repete));
+    $('linha-ag-parc').hidden = repete !== 'parcelada';
+    if (!d) { $('tg-agendar-info').textContent = 'Escolha o dia do vencimento.'; return; }
+    const data = `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+    const v = interpretar($('entrada').value).valor || 0, n = +$('tg-ag-total').value || 0;
+    let txt = `Vai para Contas com vencimento em ${data}.`;
+    if (repete === 'fixa') txt = `Conta fixa: começa ${data} e repete todo dia ${+d.slice(8)}.`;
+    if (repete === 'parcelada') txt = n >= 2 ? `${n}x de ${brl(v)} (total ${brl(v * n)}): a 1ª vence ${data}, depois todo dia ${+d.slice(8)}.` : 'Coloque quantas parcelas são.';
+    $('tg-agendar-info').textContent = txt + ' Não sai do saldo agora.';
   }
+  document.querySelectorAll('#grupo-tg-agendar [data-rep]').forEach(b => b.addEventListener('click', () => {
+    repete = b.dataset.rep; infoAgendar(); if (repete === 'parcelada') $('tg-ag-total').focus();
+  }));
+  $('tg-ag-total').addEventListener('input', infoAgendar);
+  $('entrada').addEventListener('input', () => { if (tipo === 'agendar') infoAgendar(); });
   document.querySelectorAll('#grupo-tg-agendar [data-atalho]').forEach(b => {
     const a = b.dataset.atalho;
     const d = a === '1' ? new Date(Date.now() + 864e5) : proximoDia(+a.slice(1));
@@ -45,20 +59,23 @@
     const d = $('tg-data').value;
     if (!(r.valor > 0)) { $('toast-text').textContent = 'Falta o valor da conta.'; $('toast').hidden = false; return; }
     if (!d) { infoAgendar(); $('tg-data').focus(); return; }
+    const n = +$('tg-ag-total').value || 0;
+    if (repete === 'parcelada' && !(n >= 2)) { infoAgendar(); $('tg-ag-total').focus(); return; }
     let cat = (typeof catEscolhida !== 'undefined' && catEscolhida) || r.categoria;
     if (cat === 'outros') cat = 'contas';
     const conta = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      nome: r.descricao || CAT[cat].nome, tipo: 'unica', valor: Math.round(r.valor * 100) / 100,
-      categoria: cat, total: 1, pagas: 0, proxMes: d.slice(0, 7), dia: +d.slice(8) };
+      nome: r.descricao || CAT[cat].nome, tipo: repete, valor: Math.round(r.valor * 100) / 100,
+      categoria: cat, total: repete === 'unica' ? 1 : repete === 'parcelada' ? n : null, pagas: 0, proxMes: d.slice(0, 7), dia: +d.slice(8) };
     if (!Array.isArray(dados.contas)) dados.contas = [];
     dados.contas.push(conta); ultimaAgendada = conta.id;
     $('entrada').value = ''; catEscolhida = null; ultimoId = null; ultimaContaId = null;
     salvar(); desenharTudo();
     if (typeof atualizarPreview === 'function') atualizarPreview();
-    $('toast-text').textContent = `✓ ${conta.nome} · ${brl(conta.valor)} · vence ${d.slice(8)}/${d.slice(5, 7)} (em Contas)`;
+    const como = repete === 'parcelada' ? `${n}x de ${brl(conta.valor)} · 1ª em` : repete === 'fixa' ? `${brl(conta.valor)} todo mês · começa` : `${brl(conta.valor)} · vence`;
+    $('toast-text').textContent = `✓ ${conta.nome} · ${como} ${d.slice(8)}/${d.slice(5, 7)} (em Contas)`;
     $('toast-undo').hidden = false; $('toast').hidden = false;
     setTimeout(() => { $('toast').hidden = true; }, 6000);
-    tipo = 'agora'; $('tg-data').value = ''; mostrar();
+    tipo = 'agora'; $('tg-data').value = ''; $('tg-ag-total').value = ''; repete = 'unica'; mostrar();
   }, true);
   $('toast-undo').addEventListener('click', () => {
     if (!ultimaAgendada) return;
