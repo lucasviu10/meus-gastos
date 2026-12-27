@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const tela = $('raiox');
   if (!tela) return;
-  let periodo = 'mes', deslocamento = 0, catAberta = null, detAberto = null, modoSel = false;
+  let periodo = 'mes', deslocamento = 0, catAberta = null, detAberto = null, modoSel = false, barraAberta = null;
   const selMeses = new Set();
 
   const CORES = ['#0e5a47', '#2f9e78', '#7cc9a8', '#e3a32b', '#d9603b', '#5b6fd6', '#a45bd6', '#3aa0c8', '#c7487a', '#8a8f8c', '#b5b9b7'];
@@ -165,7 +165,7 @@
     const prev = window.compromissos.previsao(12);
     if (!prev.some(p => p.total > 0)) return `<div class="card rx-card"><p class="rotulo">Gastos futuros</p><p class="sub">Cadastre contas e compras no cartão para ver a previsão.</p></div>`;
     const max = Math.max(...prev.map(p => p.total), 1);
-    const barras = prev.map(p => `<div class="rx-barra" data-mes="${p.mes}" title="${brl(p.total)}"><span class="num">${rotuloBarra(p.total)}</span><i style="height:${Math.max(3, (p.total / max) * 100)}%"></i><small>${window.compromissos.nomeMes(p.mes, true)}</small></div>`).join('');
+    const barras = prev.map(p => `<div class="rx-barra ${barraAberta === p.mes ? 'marcado' : ''}" data-mes="${p.mes}" title="${brl(p.total)}"><span class="num">${rotuloBarra(p.total)}</span><i style="height:${Math.max(3, (p.total / max) * 100)}%"></i><small>${window.compromissos.nomeMes(p.mes, true)}</small></div>`).join('');
     // quando cai: itens que somem de um mês para o outro
     const quedas = [];
     for (let i = 0; i < prev.length - 1; i++) {
@@ -174,7 +174,8 @@
       const dif = r2(prev[i].total - prev[i + 1].total);
       if (acabam.length && dif > 0) quedas.push(`<li><b>${window.compromissos.nomeMes(prev[i + 1].mes, true)}</b>: cai ${brl(dif)} · acaba ${escapar([...new Set(acabam.map(x => x.nome))].slice(0, 3).join(', '))}</li>`);
     }
-    return `<div class="card rx-card"><p class="rotulo">Gastos futuros (contas + cartão) <small class="sub">· toque num mês</small></p><div class="rx-barras">${barras}</div>
+    const aberto = barraAberta && prev.some(p => p.mes === barraAberta) ? painelMes(barraAberta) : '';
+    return `<div class="card rx-card"><p class="rotulo">Gastos futuros (contas + cartão) <small class="sub">· toque num mês</small></p><div class="rx-barras">${barras}</div>${aberto}
       ${quedas.length ? `<p class="rotulo-suave" style="margin-top:12px">Quando vai diminuir</p><ul class="rx-quedas">${quedas.slice(0, 5).join('')}</ul>` : '<p class="sub">Nenhuma parcela termina nos próximos 12 meses.</p>'}</div>`;
   }
   // Mês a mês de qualquer ano: real nos meses que já passaram, previsto nos que vêm.
@@ -187,6 +188,22 @@
     const previsto = km >= cur && prev[km] ? prev[km].total : 0;
     return { km, saiu, entrou, previsto };
   }
+  // ao tocar numa barra: o que foi e quanto, naquele mês
+  function painelMes(km) {
+    const cur = chaveMes(new Date());
+    const prev = previstoMeses();
+    const gs = km <= cur ? dados.gastos.filter(g => g.data.startsWith(km)).sort((a, b) => b.valor - a.valor) : [];
+    const es = km <= cur ? (dados.entradas || []).filter(e => !e.ajuste && e.data.startsWith(km)).sort((a, b) => b.valor - a.valor) : [];
+    const pv = km >= cur && prev[km] ? [...prev[km].itens].sort((a, b) => b.valor - a.valor) : [];
+    const nome = new Date(km + '-15').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    const linha = (desc, sub, v, cls = '') => `<li><span class="desc">${escapar(desc)}${sub ? `<small>${escapar(sub)}</small>` : ''}</span><span class="valor num ${cls}">${brl(v)}</span></li>`;
+    const grupo = (tit, total, itens) => itens.length ? `<p class="rotulo-suave">${tit} · <b class="num">${brl(total)}</b></p><ul class="lista compacta">${itens.slice(0, 12).join('')}</ul>${itens.length > 12 ? `<p class="sub">+ ${itens.length - 12} itens</p>` : ''}` : '';
+    const corpo = grupo('Saiu', soma(gs), gs.map(g => linha(g.descricao, `${dm(g.data)} · ${(CAT[g.categoria] || CAT.outros).nome}`, g.valor)))
+      + grupo(km === cur ? 'Ainda vai sair' : 'Previsto', soma(pv), pv.map(i => linha(i.nome, i.cartao ? `cartão ${i.cartao}` : i.fixa ? 'todo mês' : 'parcela', i.valor)))
+      + grupo('Entrou', soma(es), es.map(e => linha(e.descricao, dm(e.data), e.valor, 'ok')));
+    return `<div class="rx-detalhe rx-mes-aberto"><div class="rx-cab"><strong>${nome.charAt(0).toUpperCase() + nome.slice(1)}</strong>
+      <button type="button" class="btn-link" data-abrir-mes="${km}">Ver o mês inteiro ›</button></div>${corpo || '<p class="sub">Nada neste mês.</p>'}</div>`;
+  }
   function blocoAno() {
     if (periodo !== 'ano') return '';
     const ano = intervalo('ano', deslocamento).ini.slice(0, 4);
@@ -194,7 +211,7 @@
     const meses = Array.from({ length: 12 }, (_, i) => dadosMes(`${ano}-${String(i + 1).padStart(2, '0')}`, prev));
     const max = Math.max(...meses.map(m => Math.max(m.saiu + m.previsto, m.entrou)), 1);
     const temPrev = meses.some(m => m.previsto), temReal = meses.some(m => m.saiu || m.entrou);
-    const barras = meses.map(m => `<div class="rx-barra ${selMeses.has(m.km) ? 'marcado' : ''}" data-mes="${m.km}"><div class="par">
+    const barras = meses.map(m => `<div class="rx-barra ${selMeses.has(m.km) || (!modoSel && barraAberta === m.km) ? 'marcado' : ''}" data-mes="${m.km}"><div class="par">
         <i class="ent" style="height:${(m.entrou / max) * 100}%"></i>
         <span class="pilha"><i class="prev" style="height:${(m.previsto / max) * 100}%"></i><i style="height:${(m.saiu / max) * 100}%"></i></span>
       </div><small>${nmMes(m.km)}</small></div>`).join('');
@@ -206,9 +223,10 @@
     }).join('');
     return `<div class="card rx-card"><div class="rx-cab"><p class="rotulo">Mês a mês · ${ano}</p>
         <button type="button" class="rx-modo ${modoSel ? 'sel' : ''}" data-acao="modo-sel">${modoSel ? '✓ Selecionando' : 'Selecionar vários'}</button></div>
-      <p class="sub">${modoSel ? 'Toque nos meses para somar. Dá para trocar de ano e continuar marcando.' : 'Toque num mês para abrir.'}</p>
+      <p class="sub">${modoSel ? 'Toque nos meses para somar. Dá para trocar de ano e continuar marcando.' : 'Toque num mês para ver o que foi.'}</p>
       <div class="rx-barras duplas">${barras}</div>
       <p class="sub"><span class="rx-ponto ent"></span> Entrou · <span class="rx-ponto"></span> Saiu${temPrev ? ' · <span class="rx-ponto prev"></span> Previsto (contas + cartão)' : ''}</p>
+      ${barraAberta && barraAberta.startsWith(ano) && !modoSel ? painelMes(barraAberta) : ''}
       <ul class="rx-tabela"><li class="cab"><span>Mês</span><span>Entrou</span><span>Saiu${temPrev ? ' / previsto' : ''}</span></li>${linhas}</ul>
       ${!temReal && !temPrev ? '<p class="sub">Nada lançado nem previsto neste ano.</p>' : ''}</div>`;
   }
@@ -221,7 +239,8 @@
     const saldo = r2(entrou - saiu - previsto);
     const gs = dados.gastos.filter(g => selMeses.has(g.data.slice(0, 7)));
     const porCat = {}; gs.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + g.valor; });
-    const partes = Object.entries(porCat).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ id, nome: (CAT[id] || CAT.outros).nome, valor: r2(v), cor: corCat(id) }));
+    const partes = Object.entries(porCat).sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ det: 'sel-' + id, nome: (CAT[id] || CAT.outros).nome, valor: r2(v), cor: corCat(id) }));
+    const detSel = partes.map(pt => detalhes(pt.det, pt.nome, deGastos(gs.filter(g => 'sel-' + g.categoria === pt.det)))).join('');
     const nomes = ks.map(k => `${nmMes(k)}/${k.slice(2, 4)}`).join(', ');
     return `<div class="card rx-card rx-selecao"><div class="rx-cab"><p class="rotulo">${ks.length} ${ks.length === 1 ? 'mês selecionado' : 'meses selecionados'}</p>
         <button type="button" class="btn-link" data-acao="limpar-sel">Limpar</button></div>
@@ -232,7 +251,7 @@
         <div><small>Saldo</small><strong class="num ${saldo < 0 ? 'bad' : 'ok'}">${saldo < 0 ? '−' : '+'}${brl(Math.abs(saldo))}</strong></div>
       </div>
       <p class="sub">Média de saída por mês: <b>${brl((saiu + previsto) / ks.length)}</b>${previsto ? ` · ${brl(previsto)} ainda é previsão` : ''}</p>
-      ${partes.length ? `<div class="rx-linha">${anel(partes, curto(saiu), 'gasto', 150)}</div>${legenda(partes)}` : ''}</div>`;
+      ${partes.length ? `<div class="rx-linha">${anel(partes, curto(saiu), 'gasto', 150)}</div>${legenda(partes)}${detSel}` : ''}</div>`;
   }
   function previstoMeses() { // mapa YYYY-MM -> previsão, até 5 anos à frente
     if (!window.compromissos || !window.compromissos.previsao) return {};
@@ -338,10 +357,13 @@
       if (acao.dataset.acao === 'limpar-sel') { selMeses.clear(); modoSel = false; }
       desenhar(); return;
     }
-    const bar = e.target.closest('[data-mes]');
-    if (bar && modoSel) { const k = bar.dataset.mes; selMeses.has(k) ? selMeses.delete(k) : selMeses.add(k); desenhar(); return; }
-    if (bar) { // abre o mês da barra
-      const [a, m] = bar.dataset.mes.split('-').map(Number), h = new Date();
+    const bar = e.target.closest('[data-mes]') || e.target.closest('[data-abrir-mes]');
+    if (bar && modoSel && bar.dataset.mes) { const k = bar.dataset.mes; selMeses.has(k) ? selMeses.delete(k) : selMeses.add(k); desenhar(); return; }
+    const abrirMes = e.target.closest('[data-abrir-mes]');
+    if (bar && !abrirMes) { barraAberta = barraAberta === bar.dataset.mes ? null : bar.dataset.mes; desenhar(); return; }
+    if (bar || abrirMes) { // abre o mês inteiro
+      const alvo = (abrirMes || bar).dataset.abrirMes || (abrirMes || bar).dataset.mes;
+      const [a, m] = alvo.split('-').map(Number), h = new Date(); barraAberta = null;
       periodo = 'mes'; deslocamento = (a - h.getFullYear()) * 12 + (m - 1 - h.getMonth()); catAberta = null; detAberto = null;
       desenhar(); tela.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }

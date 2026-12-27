@@ -287,3 +287,5 @@ main h1 { padding-right: 150px; }
 .sim-caixa.tres { grid-template-columns: repeat(3, 1fr); }
 .sim-caixa.tres > div { background: var(--soft); }
 .sim-caixa.tres strong { font-size: 16px; }
+.rx-mes-aberto { background: var(--soft); border-radius: 12px; padding: 10px 12px; border-top: 0; margin-top: 10px; }
+.rx-mes-aberto .lista.compacta li { background: transparent; }
