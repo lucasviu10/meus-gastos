@@ -182,11 +182,21 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
   let remotoPendente = null;
   $('nuvem-entrar').addEventListener('click', async () => {
     const url = $('nuvem-url').value.trim(), chave = $('nuvem-chave').value.trim();
-    const email = loginDe($('nuvem-email').value), senha = $('nuvem-senha').value;
+    const digitado = $('nuvem-email').value.trim(), senha = $('nuvem-senha').value;
+    let email = digitado.includes('@') ? digitado.toLowerCase() : '';
     if (!/^https:\/\/.+\.supabase\.(co|in)\/?$/.test(url)) { status('Confira o Project URL: algo como https://xxxx.supabase.co', 'bad'); return; }
     if (chave.length < 20) { status('Cole a chave "anon public" completa.', 'bad'); return; }
-    if (!email) { status('Coloque seu e-mail.', 'bad'); return; }
+    if (!digitado) { status('Coloque seu e-mail ou telefone.', 'bad'); return; }
     if (senha.length < 6) { status('A senha precisa ter pelo menos 6 caracteres.', 'bad'); return; }
+    if (!email) { // telefone: descobre o e-mail da conta ligada a ele
+      const tel = digitado.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+      if (tel.length < 10 || tel.length > 11) { status('Telefone com DDD, ex.: (13) 99999-9999.', 'bad'); return; }
+      try {
+        const r = await fetch(url.replace(/\/$/, '') + '/rest/v1/rpc/email_do_telefone', { method: 'POST', headers: { apikey: chave, 'Content-Type': 'application/json' }, body: JSON.stringify({ tel }) });
+        email = r.ok ? await r.json() : null;
+      } catch (e) { email = null; }
+      if (!email) { status('Esse telefone não está ligado a nenhuma conta. Entre com o e-mail.', 'bad'); return; }
+    }
     cfg = { url, chave, email };
     status('Entrando…');
     try {
