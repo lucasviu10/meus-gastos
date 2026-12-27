@@ -413,6 +413,10 @@
             <label for="compra-n">de</label>
             <input id="compra-n" type="number" inputmode="numeric" min="2" placeholder="10">
           </div>
+          <div class="grupo-parc-cartao">
+            <span class="sub">Cai em qual fatura?</span>
+            <div class="atalhos-data" id="compra-fatura"></div>
+          </div>
           <select id="compra-cartao" aria-label="Cartão" hidden></select>
           <p id="compra-preview" class="preview">Digite o valor e o que foi, e escolha as parcelas.</p>
           <button type="submit" id="compra-salvar" class="btn-primary" disabled>Salvar compra</button>
@@ -489,7 +493,8 @@
   <div id="raiox" class="raiox" hidden role="dialog" aria-label="Raio-X">
     <div class="rx-topo">
       <h1>Raio-X</h1>
-      <button id="rx-fechar" type="button" class="btn-tema" aria-label="Fechar">✕</button>
+      <span class="rx-topo-acoes"><button id="rx-olho" type="button" class="btn-tema" aria-label="Esconder valores"></button>
+      <button id="rx-fechar" type="button" class="btn-tema" aria-label="Fechar">✕</button></span>
     </div>
     <div class="segmento quatro" id="rx-periodos">
       <button type="button" data-per="dia">Dia</button>

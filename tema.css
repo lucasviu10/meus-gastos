@@ -289,3 +289,7 @@ main h1 { padding-right: 150px; }
 .sim-caixa.tres strong { font-size: 16px; }
 .rx-mes-aberto { background: var(--soft); border-radius: 12px; padding: 10px 12px; border-top: 0; margin-top: 10px; }
 .rx-mes-aberto .lista.compacta li { background: transparent; }
+.mover-fat { border: 1.5px solid var(--line); background: var(--card); color: var(--accent); width: 30px; height: 30px; border-radius: 9px; font-size: 18px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+.dica-mover { font-size: 12px; margin: 4px 0 8px; }
+#raiox .rx-topo-acoes { display: flex; gap: 8px; }
+#raiox .rx-topo-acoes .btn-tema { position: static; }

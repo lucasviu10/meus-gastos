@@ -336,6 +336,7 @@
   function abrir() { tela.hidden = false; document.body.classList.add('rx-aberto'); tela.scrollTop = 0; desenhar(); }
   function fechar() { tela.hidden = true; document.body.classList.remove('rx-aberto'); }
   window.abrirRaioX = abrir;
+  window.redesenharRaioX = desenhar;
 
   $('rx-fechar').addEventListener('click', fechar);
   $('rx-periodos').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (!b) return; periodo = b.dataset.per; deslocamento = 0; catAberta = null; detAberto = null; desenhar(); });

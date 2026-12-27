@@ -399,7 +399,9 @@
           <ul class="lista compacta">${f.itens.map(p => `<li><span class="emoji">${iconeCat(CAT[p.compra.categoria] || CAT.outros, 18)}</span>
             <span class="desc">${escapar(p.compra.descricao)}${p.fixa ? ' <small>' + icone('repetir', 12) + ' todo mês</small>' : p.n > 1 ? ` <small>parcela ${p.k}/${p.n} · ${p.n - p.k ? `faltam ${p.n - p.k}` : 'última'}</small>` : ''}</span>
             <span class="val num">${brl(p.valor)}</span>
+            ${p.fixa ? '' : `<button type="button" class="mover-fat" data-mover-compra="${p.compra.id}" aria-label="Mandar para a próxima fatura" title="Mandar para a próxima fatura">›</button>`}
             <button type="button" class="del" data-apagar-compra="${p.compra.id}" aria-label="Apagar compra">✕</button></li>`).join('')}</ul>
+          <p class="sub dica-mover">Caiu na fatura errada? Toque em <b>›</b> para mandar para a próxima.</p>
           <button type="button" class="btn-pagar largo" data-pagar-fatura="${c.id}" data-mes="${prox}">✓ Paguei esta fatura</button>`;
       }
       const seguintes = u.meses.slice(1, 5);
@@ -421,6 +423,17 @@
   function ultimaFaturaPaga(c) {
     return Array.isArray(c.pagamentosFatura) && c.pagamentosFatura.length ? c.pagamentosFatura[c.pagamentosFatura.length - 1] : null;
   }
+  $('lista-cartoes').addEventListener('click', e => {
+    const mv = e.target.closest('[data-mover-compra]');
+    if (!mv) return;
+    e.stopPropagation();
+    const compra = dados.compras.find(x => x.id === mv.dataset.moverCompra); if (!compra) return;
+    const cartao = dados.cartoes.find(x => x.id === compra.cartaoId); if (!cartao) return;
+    const antes = compra.primeiraFatura;
+    compra.primeiraFatura = addMes(ehMes(antes) ? antes : vencimentoDe(cartao, compra.data), 1);
+    salvar(); desenharTudo();
+    aviso(`✓ ${compra.descricao} foi para a fatura de ${nomeMes(compra.primeiraFatura)}`, () => { if (antes) compra.primeiraFatura = antes; else delete compra.primeiraFatura; salvar(); desenharTudo(); });
+  });
   $('lista-cartoes').addEventListener('click', e => {
     const df = e.target.closest('[data-desmarcar-fatura]');
     if (df) {
@@ -516,26 +529,47 @@
     $('form-compra').scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => $('compra-texto').focus(), 300);
   });
+  // fatura escolhida: null = automático (pelo dia que o cartão fecha)
+  let faturaEsc = null;
+  function faturaAuto(c) {
+    if (tipoCompra === 'nova') return vencimentoDe(c, lerCompra($('compra-texto').value).data || isoDia(new Date()));
+    return faturaAberta(c);
+  }
+  function pintarFaturas(c) {
+    if (!c) return;
+    const auto = faturaAuto(c), alvo = faturaEsc || auto;
+    const meses = [0, 1, 2].map(i => addMes(mesAtual(), i));
+    if (!meses.includes(auto)) meses.push(auto);
+    if (!meses.includes(alvo)) meses.push(alvo);
+    $('compra-fatura').innerHTML = meses.sort().map(m => `<button type="button" data-fat="${m}" class="${m === alvo ? 'sel' : ''}">${i0(m)}${m === auto ? ' <small>(auto)</small>' : ''}</button>`).join('');
+  }
+  const i0 = m => m === mesAtual() ? `Esta (${nomeMes(m, true)})` : m === addMes(mesAtual(), 1) ? `Próxima (${nomeMes(m, true)})` : nomeMes(m, true) + '/' + m.slice(2, 4);
+  $('compra-fatura').addEventListener('click', e => {
+    const b = e.target.closest('[data-fat]'); if (!b) return;
+    const c = dados.cartoes.find(x => x.id === $('compra-cartao').value) || dados.cartoes[0];
+    faturaEsc = b.dataset.fat === faturaAuto(c) ? null : b.dataset.fat; previewCompra();
+  });
   function montarCompra(c) { // devolve a compra pronta (ou erro) conforme o tipo escolhido
     const texto = $('compra-texto').value;
     if (tipoCompra === 'nova') {
       const p = lerCompra(texto);
       if (!(p.total > 0)) return { erro: 'Falta o valor. Ex: 300 celular' };
       if (p.parcelas === 1 && vezes > 1) { p.parcelas = vezes; if (base === 'parcela') p.total = r2(p.total * vezes); }
-      return { compra: { descricao: p.descricao, valor: p.total, parcelas: p.parcelas, data: p.data, categoria: p.categoria },
-        resumo: `<strong>${brl(p.total)}</strong> ${p.parcelas > 1 ? `em ${p.parcelas}x de ${brl(p.total / p.parcelas)}` : 'à vista'} · ${escapar(p.descricao)} · 1ª na fatura de ${nomeMes(vencimentoDe(c, p.data), true)}` };
+      const fat = faturaEsc || vencimentoDe(c, p.data);
+      return { compra: { descricao: p.descricao, valor: p.total, parcelas: p.parcelas, data: p.data, categoria: p.categoria, ...(faturaEsc ? { primeiraFatura: faturaEsc } : {}) },
+        resumo: `<strong>${brl(p.total)}</strong> ${p.parcelas > 1 ? `em ${p.parcelas}x de ${brl(p.total / p.parcelas)}` : 'à vista'} · ${escapar(p.descricao)} · ${p.parcelas > 1 ? '1ª na' : 'cai na'} fatura de <b>${nomeMes(fat, true)}</b>${fat !== mesAtual() ? ' · não conta neste mês' : ''}` };
     }
     const r = interpretar(texto);
     if (!(r.valor > 0)) return { erro: 'Falta o valor.' };
     const desc = r.descricao || 'compra';
     if (tipoCompra === 'fixa') {
-      return { compra: { descricao: desc, valor: r.valor, parcelas: 1, fixa: true, data: isoDia(new Date()), categoria: r.categoria, primeiraFatura: faturaAberta(c) },
-        resumo: `<strong>${brl(r.valor)}</strong> todo mês · ${icone('repetir', 13)} ${escapar(desc)} · a partir da fatura de ${nomeMes(faturaAberta(c), true)}` };
+      return { compra: { descricao: desc, valor: r.valor, parcelas: 1, fixa: true, data: isoDia(new Date()), categoria: r.categoria, primeiraFatura: faturaEsc || faturaAberta(c) },
+        resumo: `<strong>${brl(r.valor)}</strong> todo mês · ${icone('repetir', 13)} ${escapar(desc)} · a partir da fatura de <b>${nomeMes(faturaEsc || faturaAberta(c), true)}</b>` };
     }
     const k = +$('compra-k').value, n = +$('compra-n').value;
     if (!(n >= 2) || !(k >= 1) || k > n) return { erro: 'Preencha: estou na parcela __ de __.' };
-    return { compra: { descricao: desc, valor: r2(r.valor * n), parcelas: n, data: isoDia(new Date()), categoria: r.categoria, primeiraFatura: addMes(faturaAberta(c), -(k - 1)) },
-      resumo: `<strong>${brl(r.valor)}</strong> por mês · parcela ${k} de ${n} · <b>faltam ${n - k + 1}</b> (${brl(r.valor * (n - k + 1))}) contando a da fatura de ${nomeMes(faturaAberta(c), true)}` };
+    return { compra: { descricao: desc, valor: r2(r.valor * n), parcelas: n, data: isoDia(new Date()), categoria: r.categoria, primeiraFatura: addMes(faturaEsc || faturaAberta(c), -(k - 1)) },
+      resumo: `<strong>${brl(r.valor)}</strong> por mês · parcela ${k} de ${n} · <b>faltam ${n - k + 1}</b> (${brl(r.valor * (n - k + 1))}) contando a da fatura de <b>${nomeMes(faturaEsc || faturaAberta(c), true)}</b>` };
   }
   function lerCompra(texto) {
     let t = ' ' + texto.trim() + ' ', parcelas = 1, valorParcela = null, m;
@@ -550,6 +584,7 @@
   }
   function previewCompra() {
     const c = dados.cartoes.find(x => x.id === $('compra-cartao').value) || dados.cartoes[0];
+    pintarFaturas(c);
     if (!$('compra-texto').value.trim() || !c) {
       $('compra-preview').textContent = { nova: 'Digite o valor e o que foi, e escolha as parcelas.', andamento: 'Para compra antiga: valor da parcela e em qual parcela está.', fixa: 'Cobrança que vem todo mês no cartão.' }[tipoCompra];
       $('compra-salvar').disabled = true; return;
@@ -570,7 +605,7 @@
     const compra = Object.assign({ id: novoId('b'), cartaoId: c.id }, m.compra);
     dados.compras.push(compra);
     $('compra-texto').value = ''; $('compra-k').value = ''; $('compra-n').value = '';
-    vezes = 1; base = 'total'; $('compra-vezes-n').value = ''; pintarVezes();
+    vezes = 1; base = 'total'; $('compra-vezes-n').value = ''; pintarVezes(); faturaEsc = null;
     tipoCompra = 'nova'; mostrarTipoCompra();
     salvar(); desenharTudo();
     aviso(`✓ ${compra.descricao} salvo no ${c.nome}`, () => { dados.compras = dados.compras.filter(x => x.id !== compra.id); });
