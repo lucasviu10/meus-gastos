@@ -281,33 +281,6 @@
         <div id="ct-proximos" class="proximos"></div>
       </div>
 
-      <div class="segmento" role="tablist">
-        <button type="button" data-seg2="contas" class="sel"><i data-i="calendario"></i> Contas e parcelas</button>
-        <button type="button" data-seg2="neg"><i data-i="alerta"></i> Negativações</button>
-      </div>
-
-      <div id="seg-neg" hidden>
-        <div class="card neg-resumo">
-          <span class="rotulo-suave">Total negativado</span>
-          <strong id="neg-total" class="valor-medio num">R$ 0,00</strong>
-          <p id="neg-sub" class="sub">Fica separado: não entra no saldo, nas despesas nem no "posso gastar hoje".</p>
-        </div>
-        <ul id="neg-lista" class="lista-contas"></ul>
-        <button id="btn-nova-neg" type="button" class="btn-sec largo">+ Adicionar negativação</button>
-        <form id="form-neg" class="card" autocomplete="off" hidden>
-          <label for="neg-credor">Com quem é a dívida?</label>
-          <input id="neg-credor" type="text" placeholder="ex: banco, loja, operadora">
-          <label for="neg-valor">Valor no Serasa</label>
-          <input id="neg-valor" type="text" inputmode="decimal" placeholder="ex: 1500">
-          <label for="neg-obs">Observação (opcional)</label>
-          <input id="neg-obs" type="text" placeholder="ex: desde 2024, tem acordo no Serasa">
-          <div class="linha-botoes">
-            <button type="button" id="neg-cancelar" class="btn-sec">Cancelar</button>
-            <button type="submit" class="btn-primary">Salvar</button>
-          </div>
-        </form>
-      </div>
-
       <div id="seg-contas">
         <form id="form-agora" class="card agora" autocomplete="off">
           <label for="agora-texto"><i data-i="raio"></i> Paguei agora</label>
@@ -360,6 +333,34 @@
 
     </section>
     <!-- ABA CARTÃO -->
+    <!-- ABA DÍVIDAS -->
+    <section id="tab-dividas" class="tab">
+      <h1>Dívidas</h1>
+      <p class="sub">Ficam separadas das contas do mês: não entram no saldo nem no "posso gastar hoje", a não ser que você ligue "Somar no meu plano".</p>
+      <div id="neg-resumo" class="neg-painel"></div>
+      <div id="neg-lista"></div>
+      <button id="btn-nova-neg" type="button" class="btn-sec largo">+ Adicionar dívida</button>
+      <form id="form-neg" class="card" autocomplete="off" hidden>
+        <label for="neg-credor">Com quem é a dívida?</label>
+        <input id="neg-credor" type="text" placeholder="ex: banco, loja, operadora">
+        <div class="duas-colunas">
+          <div><label for="neg-valor">Valor da dívida</label><input id="neg-valor" type="text" inputmode="decimal" placeholder="ex: 1500"></div>
+          <div><label for="neg-oferta">Oferta à vista</label><input id="neg-oferta" type="text" inputmode="decimal" placeholder="opcional"></div>
+        </div>
+        <label>Situação</label>
+        <div class="repete-agendar" id="neg-status-esc">
+          <button type="button" data-st="negativada" class="sel">Já negativou</button>
+          <button type="button" data-st="atrasada">Atrasada (ainda não)</button>
+        </div>
+        <label for="neg-obs">Observação (opcional)</label>
+        <input id="neg-obs" type="text" placeholder="ex: grupo de 3 dívidas">
+        <div class="linha-botoes">
+          <button type="button" id="neg-cancelar" class="btn-sec">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+    </section>
+
     <section id="tab-cartao" class="tab">
       <h1>Cartão de crédito</h1>
       <div class="card resumo-contas">
@@ -468,6 +469,7 @@
     <button data-tab="painel"><span></span>Painel</button>
     <button data-tab="contas"><span></span>Contas</button>
     <button data-tab="cartao"><span></span>Cartão</button>
+    <button data-tab="dividas"><span></span>Dívidas</button>
     <button data-tab="empresa"><span></span>Empresa</button>
     <button data-tab="assistente" hidden><span></span>IA</button>
     <button data-tab="ajustes" hidden><span></span>Ajustes</button>
@@ -484,7 +486,7 @@
       <button type="button" data-per="mes" class="sel">Mês</button>
       <button type="button" data-per="ano">Ano</button>
     </div>
-    <div class="rx-nav"><button id="rx-ant" type="button" aria-label="Anterior">‹</button><strong id="rx-nome"></strong><button id="rx-prox" type="button" aria-label="Próximo">›</button></div>
+    <div class="rx-nav"><button id="rx-ant" type="button" aria-label="Anterior">‹</button><button id="rx-nome" type="button" class="rx-nome" aria-label="Escolher mês no calendário"></button><input id="rx-cal" type="month" class="rx-cal" aria-hidden="true" tabindex="-1"><button id="rx-prox" type="button" aria-label="Próximo">›</button></div>
     <div id="rx-corpo"></div>
   </div>
 

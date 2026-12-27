@@ -219,3 +219,39 @@ body.rx-aberto { overflow: hidden; }
 .btn-raiox { width: 100%; border: 0; border-radius: 16px; padding: 14px; margin-bottom: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .btn-raiox small { font-weight: 500; opacity: .85; width: 100%; font-size: 13px; }
 #card-saldo { cursor: pointer; }
+
+/* ---------- Dívidas ---------- */
+.neg-painel { display: grid; gap: 10px; margin-bottom: 6px; }
+.neg-total { display: grid; gap: 4px; }
+.neg-duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.neg-mini { display: grid; gap: 2px; border-top: 4px solid var(--muted); margin: 0; }
+.neg-mini.negativada { border-top-color: var(--bad); } .neg-mini.atrasada { border-top-color: var(--warn); }
+.neg-mini small { color: var(--muted); font-size: 13px; } .neg-mini strong { font-size: 26px; } .neg-mini span { font-size: 14px; color: var(--muted); }
+.div-grupo { margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+.div-grupo::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.div-grupo.negativada::before { background: var(--bad); } .div-grupo.atrasada::before { background: var(--warn); }
+.divida { border-left: 5px solid var(--muted); margin-bottom: 12px; display: grid; gap: 8px; }
+.divida.negativada { border-left-color: var(--bad); } .divida.atrasada { border-left-color: var(--warn); } .divida.fechada { opacity: .7; }
+.div-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.div-credor { font-weight: 700; font-size: 17px; }
+.div-desc { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); font-weight: 800; border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+.div-valores { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.div-valores strong { font-size: 26px; }
+.riscado { text-decoration: line-through; color: var(--muted); font-size: 14px; }
+.sim { background: var(--soft); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.sim-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.sim-chips button { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 14px; font-weight: 600; }
+.sim-chips button.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sim-caixa { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sim-caixa > div { background: var(--card); border-radius: 12px; padding: 10px; display: grid; gap: 2px; }
+.sim-caixa small { color: var(--muted); font-size: 12px; } .sim-caixa strong { font-size: 20px; }
+.tag-atrasada { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.tag-pagar { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.abas button { font-size: 11px; }
+
+.rx-nav { position: relative; }
+.rx-nome { border: 0; background: none; color: var(--text); font: 700 18px Inter, sans-serif; padding: 8px 12px; border-radius: 10px; }
+.rx-nome::after { content: ' ▾'; color: var(--muted); font-size: 14px; }
+.rx-cal { position: absolute; left: 50%; top: 100%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.rx-aviso { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.rx-nav .rx-nome { width: auto; height: auto; background: none; font-size: 18px; white-space: nowrap; }

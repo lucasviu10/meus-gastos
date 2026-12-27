@@ -2,7 +2,7 @@
 'use strict';
 (function () {
   const $ = id => document.getElementById(id);
-  const ABAS = { lancar: 'lancar', painel: 'painel', contas: 'contasAba', cartao: 'cartao', empresa: 'empresa', assistente: 'ia', ajustes: 'ajustes' };
+  const ABAS = { lancar: 'lancar', painel: 'painel', contas: 'contasAba', cartao: 'cartao', dividas: 'alerta', empresa: 'empresa', assistente: 'ia', ajustes: 'ajustes' };
   document.querySelectorAll('.abas button').forEach(b => {
     const span = b.querySelector('span');
     if (span && ABAS[b.dataset.tab]) span.innerHTML = icone(ABAS[b.dataset.tab], 22);
