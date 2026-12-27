@@ -146,7 +146,26 @@
     c.pagamentos.push({ gastoId: gid, antes });
     return true;
   }
-  window.compromissos = { resumo, normalizar, pagarSeAberta };
+  // Previsão: o que vai sair em cada um dos próximos n meses (contas + faturas), com os itens.
+  function previsao(n) {
+    garantir();
+    const km = mesAtual();
+    const cartoes = dados.cartoes.map(usoCartao);
+    return Array.from({ length: n }, (_, i) => {
+      const m = addMes(km, i);
+      const itens = [];
+      dados.contas.forEach(c => {
+        const v = i === 0 ? devidoAte(c, m) : devidoNoMes(c, m);
+        if (v > 0) itens.push({ nome: c.nome, valor: r2(v), fixa: c.tipo === 'fixa' });
+      });
+      cartoes.forEach(u => {
+        const meses = i === 0 ? u.meses.filter(x => difMes(x, m) >= 0) : (u.faturas[m] ? [m] : []);
+        meses.forEach(x => u.faturas[x].itens.forEach(p => itens.push({ nome: p.compra.descricao, valor: r2(p.valor), fixa: !!p.fixa, cartao: u.cartao.nome })));
+      });
+      return { mes: m, total: r2(itens.reduce((s2, x) => s2 + x.valor, 0)), itens };
+    });
+  }
+  window.compromissos = { resumo, normalizar, pagarSeAberta, previsao, nomeMes };
 
   // ---------- Aviso com "Desfazer" ----------
   let desfazerExtra = null, timer = null;

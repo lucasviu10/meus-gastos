@@ -174,3 +174,48 @@ h2 { font-size: 12px; letter-spacing: .08em; font-weight: 650; }
 
 .grupo-parc-cartao { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
 #compra-vezes-n { width: 76px; border: 1.5px solid var(--line); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 10px; font-size: 14px; text-align: center; }
+
+/* ---------- Raio-X ---------- */
+main h1 { padding-right: 200px; }
+.raiox { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; padding: 16px 16px 40px; }
+body.rx-aberto { overflow: hidden; }
+.raiox > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+.rx-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.rx-topo h1 { margin: 0; padding: 0; }
+.rx-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 14px; }
+.rx-nav button { border: 0; background: var(--soft); color: var(--text); width: 42px; height: 42px; border-radius: 12px; font-size: 22px; }
+.rx-nav button:disabled { opacity: .3; }
+.rx-nav strong { font-size: 18px; }
+.rx-card { margin-bottom: 14px; }
+.rx-linha { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.rx-linha .rx-legenda { flex: 1; min-width: 160px; }
+.rx-anel { flex-shrink: 0; max-width: 100%; }
+.rx-centro { font: 800 22px Inter, sans-serif; fill: var(--text); }
+.rx-centro-sub { font: 500 12px Inter, sans-serif; fill: var(--muted); }
+.rx-legenda { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.rx-legenda li { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 8px; font-size: 14px; }
+.rx-legenda li[data-fatia] { cursor: pointer; }
+.rx-legenda i { width: 12px; height: 12px; border-radius: 4px; }
+.rx-legenda em, .rx-legenda + * em { font-style: normal; font-size: 12px; font-weight: 700; }
+.rx-sobe { color: var(--bad); } .rx-desce { color: var(--ok); } .rx-novo, .rx-igual { color: var(--muted); }
+.rx-detalhe { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.rx-nota { margin-top: 8px; }
+.rx-meia { display: flex; flex-direction: column; align-items: center; }
+.rx-barras { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 150px; margin-top: 8px; }
+.rx-barra { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+.rx-barra i { display: block; width: 100%; max-width: 22px; background: var(--accent); border-radius: 6px 6px 2px 2px; }
+.rx-barra span { font-size: 9px; color: var(--muted); white-space: nowrap; }
+.rx-barra small { font-size: 10px; color: var(--muted); }
+.rx-barras.duplas .par { display: flex; gap: 2px; align-items: flex-end; height: 100%; width: 100%; justify-content: center; }
+.rx-barras.duplas .par i { width: 45%; max-width: 10px; background: var(--bad); }
+.rx-barras.duplas .par i.ent { background: var(--ok); }
+.rx-ponto { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--bad); vertical-align: middle; }
+.rx-ponto.ent { background: var(--ok); }
+.rx-quedas { margin: 6px 0 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.rx-dicas { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.rx-dicas li { padding: 10px 12px; border-radius: 12px; background: var(--soft); border-left: 4px solid var(--muted); display: grid; gap: 2px; font-size: 14px; }
+.rx-dicas li.bad { border-color: var(--bad); } .rx-dicas li.warn { border-color: var(--warn); } .rx-dicas li.ok { border-color: var(--ok); } .rx-dicas li.info { border-color: var(--accent); }
+.rx-dicas li span { color: var(--muted); }
+.btn-raiox { width: 100%; border: 0; border-radius: 16px; padding: 14px; margin-bottom: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.btn-raiox small { font-weight: 500; opacity: .85; width: 100%; font-size: 13px; }
+#card-saldo { cursor: pointer; }

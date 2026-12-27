@@ -17,6 +17,7 @@
 </head>
 <body>
   <div class="botoes-topo">
+    <button id="btn-raiox" class="btn-tema" type="button" aria-label="Abrir Raio-X"><i data-i="raio"></i></button>
     <button id="btn-tema" class="btn-tema" type="button" aria-label="Trocar tema claro/escuro">🌙</button>
     <button id="btn-olho" class="btn-tema" type="button" aria-label="Esconder valores">👁️</button>
     <button id="btn-ajustes" class="btn-tema" type="button" aria-label="Ajustes">⚙️</button>
@@ -133,6 +134,7 @@
 
       <button id="painel-compromissos" type="button" class="card compromissos" hidden></button>
 
+      <button type="button" id="btn-raiox-painel" class="btn-raiox"><i data-i="raio"></i> Abrir Raio-X <small>gráficos, comparações e dicas</small></button>
       <button type="button" id="btn-ir-assistente" class="btn-sec largo"><i data-i="cerebro"></i> Ver gargalos e dicas do mês</button>
 
       <h2>Por categoria</h2>
@@ -471,6 +473,21 @@
     <button data-tab="ajustes" hidden><span></span>Ajustes</button>
   </nav>
 
+  <div id="raiox" class="raiox" hidden role="dialog" aria-label="Raio-X">
+    <div class="rx-topo">
+      <h1>Raio-X</h1>
+      <button id="rx-fechar" type="button" class="btn-tema" aria-label="Fechar">✕</button>
+    </div>
+    <div class="segmento quatro" id="rx-periodos">
+      <button type="button" data-per="dia">Dia</button>
+      <button type="button" data-per="semana">Semana</button>
+      <button type="button" data-per="mes" class="sel">Mês</button>
+      <button type="button" data-per="ano">Ano</button>
+    </div>
+    <div class="rx-nav"><button id="rx-ant" type="button" aria-label="Anterior">‹</button><strong id="rx-nome"></strong><button id="rx-prox" type="button" aria-label="Próximo">›</button></div>
+    <div id="rx-corpo"></div>
+  </div>
+
   <script src="icones.js"></script>
   <script src="app.js"></script>
   <script src="contas.js"></script>
@@ -487,5 +504,6 @@
   <script src="nuvem.js"></script>
   <script src="visual.js"></script>
   <script src="zerar.js"></script>
+  <script src="raiox.js"></script>
 </body>
 </html>
