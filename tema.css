@@ -293,3 +293,7 @@ main h1 { padding-right: 150px; }
 .dica-mover { font-size: 12px; margin: 4px 0 8px; }
 #raiox .rx-topo-acoes { display: flex; gap: 8px; }
 #raiox .rx-topo-acoes .btn-tema { position: static; }
+.fat-outra { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.fat-outra input { width: auto; padding: 6px 8px; font-size: 14px; }
+.mover-escolha { display: block !important; background: var(--soft); border-radius: 10px; padding: 8px 10px !important; }
+.mover-escolha .atalhos-data { margin-top: 6px; }

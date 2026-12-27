@@ -7,6 +7,7 @@
   // ---------- Meses ----------
   const mesAtual = () => chaveMes(new Date());
   function addMes(km, n) { const [a, m] = km.split('-').map(Number); return chaveMes(new Date(a, m - 1 + n, 1)); }
+  let moverAberto = null; // compra com o seletor de fatura aberto
   function difMes(de, ate) { const [a1, m1] = de.split('-').map(Number), [a2, m2] = ate.split('-').map(Number); return (a2 - a1) * 12 + (m2 - m1); }
   function nomeMes(km, curto) {
     const [a, m] = km.split('-').map(Number);
@@ -400,8 +401,9 @@
             <span class="desc">${escapar(p.compra.descricao)}${p.fixa ? ' <small>' + icone('repetir', 12) + ' todo mês</small>' : p.n > 1 ? ` <small>parcela ${p.k}/${p.n} · ${p.n - p.k ? `faltam ${p.n - p.k}` : 'última'}</small>` : ''}</span>
             <span class="val num">${brl(p.valor)}</span>
             ${p.fixa ? '' : `<button type="button" class="mover-fat" data-mover-compra="${p.compra.id}" aria-label="Mandar para a próxima fatura" title="Mandar para a próxima fatura">›</button>`}
-            <button type="button" class="del" data-apagar-compra="${p.compra.id}" aria-label="Apagar compra">✕</button></li>`).join('')}</ul>
-          <p class="sub dica-mover">Caiu na fatura errada? Toque em <b>›</b> para mandar para a próxima.</p>
+            <button type="button" class="del" data-apagar-compra="${p.compra.id}" aria-label="Apagar compra">✕</button></li>
+            ${moverAberto === p.compra.id ? `<li class="mover-escolha"><span class="sub">Mandar para a fatura de:</span><div class="atalhos-data">${[1, 2, 3, 4, 5, 6].map(i => addMes(prox, i)).map(m => `<button type="button" data-mover-para="${m}" data-compra="${p.compra.id}" data-prox="${prox}">${nomeMes(m, true)}/${m.slice(2, 4)}</button>`).join('')}</div></li>` : ''}`).join('')}</ul>
+          <p class="sub dica-mover">Caiu na fatura errada? Toque em <b>›</b> e escolha a fatura.</p>
           <button type="button" class="btn-pagar largo" data-pagar-fatura="${c.id}" data-mes="${prox}">✓ Paguei esta fatura</button>`;
       }
       const seguintes = u.meses.slice(1, 5);
@@ -425,12 +427,18 @@
   }
   $('lista-cartoes').addEventListener('click', e => {
     const mv = e.target.closest('[data-mover-compra]');
-    if (!mv) return;
+    if (mv) { e.stopPropagation(); moverAberto = moverAberto === mv.dataset.moverCompra ? null : mv.dataset.moverCompra; desenharTudo(); return; }
+    const para = e.target.closest('[data-mover-para]');
+    if (!para) return;
     e.stopPropagation();
-    const compra = dados.compras.find(x => x.id === mv.dataset.moverCompra); if (!compra) return;
+    const compra = dados.compras.find(x => x.id === para.dataset.compra); if (!compra) return;
     const cartao = dados.cartoes.find(x => x.id === compra.cartaoId); if (!cartao) return;
     const antes = compra.primeiraFatura;
-    compra.primeiraFatura = addMes(ehMes(antes) ? antes : vencimentoDe(cartao, compra.data), 1);
+    const atual = ehMes(antes) ? antes : vencimentoDe(cartao, compra.data);
+    // a fatura mostrada é a da parcela que vence agora; desloca a compra inteira pelo mesmo tanto
+    const prox = para.dataset.prox;
+    compra.primeiraFatura = addMes(atual, difMes(prox, para.dataset.moverPara));
+    moverAberto = null;
     salvar(); desenharTudo();
     aviso(`✓ ${compra.descricao} foi para a fatura de ${nomeMes(compra.primeiraFatura)}`, () => { if (antes) compra.primeiraFatura = antes; else delete compra.primeiraFatura; salvar(); desenharTudo(); });
   });
@@ -538,12 +546,18 @@
   function pintarFaturas(c) {
     if (!c) return;
     const auto = faturaAuto(c), alvo = faturaEsc || auto;
-    const meses = [0, 1, 2].map(i => addMes(mesAtual(), i));
+    const meses = [0, 1, 2, 3, 4, 5].map(i => addMes(mesAtual(), i));
     if (!meses.includes(auto)) meses.push(auto);
     if (!meses.includes(alvo)) meses.push(alvo);
-    $('compra-fatura').innerHTML = meses.sort().map(m => `<button type="button" data-fat="${m}" class="${m === alvo ? 'sel' : ''}">${i0(m)}${m === auto ? ' <small>(auto)</small>' : ''}</button>`).join('');
+    $('compra-fatura').innerHTML = meses.sort().map(m => `<button type="button" data-fat="${m}" class="${m === alvo ? 'sel' : ''}">${i0(m)}${m === auto ? ' <small>(auto)</small>' : ''}</button>`).join('')
+      + `<label class="fat-outra">Outra: <input type="month" id="compra-fat-mes" value="${alvo}" min="${addMes(mesAtual(), -1)}"></label>`;
   }
   const i0 = m => m === mesAtual() ? `Esta (${nomeMes(m, true)})` : m === addMes(mesAtual(), 1) ? `Próxima (${nomeMes(m, true)})` : nomeMes(m, true) + '/' + m.slice(2, 4);
+  $('compra-fatura').addEventListener('change', e => {
+    if (e.target.id !== 'compra-fat-mes' || !ehMes(e.target.value)) return;
+    const c = dados.cartoes.find(x => x.id === $('compra-cartao').value) || dados.cartoes[0];
+    faturaEsc = e.target.value === faturaAuto(c) ? null : e.target.value; previewCompra();
+  });
   $('compra-fatura').addEventListener('click', e => {
     const b = e.target.closest('[data-fat]'); if (!b) return;
     const c = dados.cartoes.find(x => x.id === $('compra-cartao').value) || dados.cartoes[0];
