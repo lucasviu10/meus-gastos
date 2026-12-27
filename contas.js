@@ -161,7 +161,7 @@
       });
       cartoes.forEach(u => {
         const meses = i === 0 ? u.meses.filter(x => difMes(x, m) >= 0) : (u.faturas[m] ? [m] : []);
-        meses.forEach(x => u.faturas[x].itens.forEach(p => itens.push({ nome: p.compra.descricao, valor: r2(p.valor), fixa: !!p.fixa, cartao: u.cartao.nome })));
+        meses.forEach(x => u.faturas[x].itens.forEach(p => itens.push({ nome: p.compra.descricao, valor: r2(p.valor), fixa: !!p.fixa, cartao: u.cartao.nome, cartaoId: u.cartao.id })));
       });
       return { mes: m, total: r2(itens.reduce((s2, x) => s2 + x.valor, 0)), itens };
     });

@@ -162,7 +162,7 @@
   }
   function blocoFuturo() {
     if (!window.compromissos || !window.compromissos.previsao) return '';
-    const prev = window.compromissos.previsao(12);
+    const prev = prevFiltrada(12);
     if (!prev.some(p => p.total > 0)) return `<div class="card rx-card"><p class="rotulo">Gastos futuros</p><p class="sub">Cadastre contas e compras no cartão para ver a previsão.</p></div>`;
     const max = Math.max(...prev.map(p => p.total), 1);
     const barras = prev.map(p => `<div class="rx-barra ${barraAberta === p.mes ? 'marcado' : ''}" data-mes="${p.mes}" title="${brl(p.total)}"><span class="num">${rotuloBarra(p.total)}</span><i style="height:${Math.max(3, (p.total / max) * 100)}%"></i><small>${window.compromissos.nomeMes(p.mes, true)}</small></div>`).join('');
@@ -183,8 +183,9 @@
   const nmMes = km => new Date(km + '-15').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
   function dadosMes(km, prev) {
     const cur = chaveMes(new Date());
-    const saiu = km <= cur ? soma(dados.gastos.filter(g => g.data.startsWith(km))) : 0;
-    const entrou = km <= cur ? soma((dados.entradas || []).filter(e => !e.ajuste && e.data.startsWith(km))) : 0;
+    const so = origem === 'tudo';
+    const saiu = so && km <= cur ? soma(dados.gastos.filter(g => g.data.startsWith(km))) : 0;
+    const entrou = so && km <= cur ? soma((dados.entradas || []).filter(e => !e.ajuste && e.data.startsWith(km))) : 0;
     const previsto = km >= cur && prev[km] ? prev[km].total : 0;
     return { km, saiu, entrou, previsto };
   }
@@ -253,9 +254,31 @@
       <p class="sub">Média de saída por mês: <b>${brl((saiu + previsto) / ks.length)}</b>${previsto ? ` · ${brl(previsto)} ainda é previsão` : ''}</p>
       ${partes.length ? `<div class="rx-linha">${anel(partes, curto(saiu), 'gasto', 150)}</div>${legenda(partes)}${detSel}` : ''}</div>`;
   }
+  // filtro de origem: tudo (padrão) | contas | cartoes | um cartão (id)
+  let origem = 'tudo';
+  function passa(it) {
+    if (origem === 'tudo') return true;
+    if (origem === 'contas') return !it.cartaoId;
+    if (origem === 'cartoes') return !!it.cartaoId;
+    return it.cartaoId === origem;
+  }
+  function prevFiltrada(n) {
+    return window.compromissos.previsao(n).map(p => {
+      const itens = p.itens.filter(passa);
+      return { mes: p.mes, itens, total: r2(itens.reduce((a, x) => a + x.valor, 0)) };
+    });
+  }
+  function pintarOrigem() {
+    const cs = (dados.cartoes || []);
+    const el = $('rx-origem'); if (!el) return;
+    el.hidden = !cs.length;
+    if (origem !== 'tudo' && origem !== 'contas' && origem !== 'cartoes' && !cs.some(c => c.id === origem)) origem = 'tudo';
+    const op = [['tudo', 'Tudo'], ['contas', 'Contas'], ['cartoes', cs.length > 1 ? 'Cartões' : 'Cartão']].concat(cs.length > 1 ? cs.map(c => [c.id, c.nome]) : []);
+    el.innerHTML = op.map(([v, t]) => `<button type="button" data-origem="${escapar(v)}" class="${origem === v ? 'sel' : ''}">${escapar(t)}</button>`).join('');
+  }
   function previstoMeses() { // mapa YYYY-MM -> previsão, até 5 anos à frente
     if (!window.compromissos || !window.compromissos.previsao) return {};
-    const m = {}; window.compromissos.previsao(72).forEach(p => { m[p.mes] = p; }); return m;
+    const m = {}; prevFiltrada(72).forEach(p => { m[p.mes] = p; }); return m;
   }
   function blocoPrevisto(p) {
     const km = chaveMes(new Date());
@@ -323,6 +346,13 @@
   // ---------- tela ----------
   function desenhar() {
     if (tela.hidden) return;
+    pintarOrigem();
+    if (origem !== 'tudo') {
+      const nomeO = origem === 'contas' ? 'das contas' : origem === 'cartoes' ? 'dos cartões' : 'do cartão ' + ((dados.cartoes.find(c => c.id === origem) || {}).nome || '');
+      const p0 = intervalo(periodo, deslocamento);
+      $('rx-corpo').innerHTML = blocoSelecao() + `<p class="rx-aviso">${icone('cartao', 16)} <span>Só o que vai sair ${escapar(nomeO)}, deste mês em diante. Toque em Tudo para ver o resto.</span></p>` + (periodo === 'ano' ? blocoAno() : blocoPrevisto(p0) + blocoFuturo());
+      return;
+    }
     const p = intervalo(periodo, deslocamento), pa = intervalo(periodo, deslocamento - 1);
     const n = numeros(p), nAnt = numeros(pa);
     document.querySelectorAll('#rx-periodos [data-per]').forEach(b => b.classList.toggle('sel', b.dataset.per === periodo));
@@ -339,6 +369,7 @@
   window.redesenharRaioX = desenhar;
 
   $('rx-fechar').addEventListener('click', fechar);
+  $('rx-origem').addEventListener('click', e => { const b = e.target.closest('[data-origem]'); if (!b) return; origem = b.dataset.origem; barraAberta = null; detAberto = null; desenhar(); });
   $('rx-periodos').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (!b) return; periodo = b.dataset.per; deslocamento = 0; catAberta = null; detAberto = null; desenhar(); });
   $('rx-ant').addEventListener('click', () => { deslocamento--; desenhar(); });
   $('rx-prox').addEventListener('click', () => { if (deslocamento < 60) { deslocamento++; desenhar(); } });
