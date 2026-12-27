@@ -255,3 +255,4 @@ body.rx-aberto { overflow: hidden; }
 .rx-cal { position: absolute; left: 50%; top: 100%; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .rx-aviso { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .rx-nav .rx-nome { width: auto; height: auto; background: none; font-size: 18px; white-space: nowrap; }
+.acaba { color: var(--muted); font-size: .92em; white-space: nowrap; opacity: .85; }

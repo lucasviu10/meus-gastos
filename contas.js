@@ -244,7 +244,7 @@
       if (c.tipo === 'parcelada') {
         const pago = c.pagas * c.valor, total = c.total * c.valor;
         extra = `<div class="barra fina"><div class="barra-cheia" style="width:${Math.min(100, c.pagas / c.total * 100)}%"></div></div>
-          <p class="sub">Pago ${brl(pago)} · <b>Falta ${brl(total - pago)}</b> · Total ${brl(total)}</p>`;
+          <p class="sub">Pago ${brl(pago)} · <b>Falta ${brl(total - pago)}</b> · Total ${brl(total)}${restantes(c) > 0 ? ` <span class="acaba">· acaba ${nomeMes(addMes(c.proxMes, restantes(c) - 1)).toLowerCase()} ${addMes(c.proxMes, restantes(c) - 1).slice(0, 4)}</span>` : ''}</p>`;
       }
       const podePagar = st === 'atrasada' || st === 'pagar';
       const podeDesmarcar = !!ultimoPagamento(c);
@@ -371,7 +371,7 @@
     }).filter(x => x.c.fixa || (x.c.parcelas > 1 && x.ps.length));
     if (!ativas.length) return '';
     return `<details class="compras-ativas"><summary>Parcelados e fixos neste cartão (${ativas.length})</summary><ul class="lista compacta">${ativas.map(({ c, ps }) => {
-      const info = c.fixa ? `${icone('repetir', 12)} ${brl(c.valor)} todo mês` : `${brl(c.valor / c.parcelas)} · faltam ${ps.length} de ${c.parcelas} · resta ${brl(ps.reduce((s, p) => s + p.valor, 0))}`;
+      const info = c.fixa ? `${icone('repetir', 12)} ${brl(c.valor)} todo mês` : `${brl(c.valor / c.parcelas)} · faltam ${ps.length} de ${c.parcelas} · resta ${brl(ps.reduce((s, p) => s + p.valor, 0))}${ps.length ? ` <span class="acaba">· acaba ${nomeMes(ps[ps.length - 1].mes).toLowerCase()} ${ps[ps.length - 1].mes.slice(0, 4)}</span>` : ''}`;
       return `<li><span class="emoji">${iconeCat(CAT[c.categoria] || CAT.outros, 18)}</span><span class="desc">${escapar(c.descricao)}<small>${info}</small></span>
         <button type="button" class="del" data-apagar-compra="${c.id}" aria-label="Apagar">✕</button></li>`;
     }).join('')}</ul></details>`;
