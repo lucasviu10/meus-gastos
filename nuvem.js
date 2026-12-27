@@ -37,7 +37,7 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     return (hoje ? 'hoje' : d.toLocaleDateString('pt-BR')) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   }
   function mostrarLigada() {
-    status(`✓ Ligada${cfg.email ? ' · ' + cfg.email : ''}${cfg.ultimoSync ? ' · salvo na nuvem ' + quando(cfg.ultimoSync) : ''}`, 'ok');
+    status(`✓ Ligada${cfg.email ? ' · ' + mostrarLogin(cfg.email) : ''}${cfg.ultimoSync ? ' · salvo na nuvem ' + quando(cfg.ultimoSync) : ''}`, 'ok');
   }
 
   // ---------- chamadas ao Supabase ----------
@@ -165,15 +165,28 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     puxando = false;
   }
 
+  // Login pelo telefone: o Supabase só aceita e-mail, então o telefone vira um
+  // "e-mail" interno fixo (só números). Os outros apps precisam usar a mesma regra.
+  function loginDe(txt) {
+    txt = (txt || '').trim();
+    if (txt.includes('@')) return txt.toLowerCase();
+    let d = txt.replace(/\D/g, '');
+    if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
+    return d.length >= 10 && d.length <= 11 ? `${d}@telefone.meusapps.com` : '';
+  }
+  function mostrarLogin(e) { return e && e.endsWith('@telefone.meusapps.com') ? e.split('@')[0].replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3') : e; }
+  window.__loginDe = loginDe;
+
   // ---------- entrar ----------
   const temDados = d => d && ((d.gastos || []).length || (d.contas || []).length || (d.entradas || []).length || d.saldoInicial);
   let remotoPendente = null;
   $('nuvem-entrar').addEventListener('click', async () => {
     const url = $('nuvem-url').value.trim(), chave = $('nuvem-chave').value.trim();
-    const email = $('nuvem-email').value.trim(), senha = $('nuvem-senha').value;
+    const email = loginDe($('nuvem-email').value), senha = $('nuvem-senha').value;
     if (!/^https:\/\/.+\.supabase\.(co|in)\/?$/.test(url)) { status('Confira o Project URL: algo como https://xxxx.supabase.co', 'bad'); return; }
     if (chave.length < 20) { status('Cole a chave "anon public" completa.', 'bad'); return; }
-    if (!email || senha.length < 6) { status('Preencha o e-mail e uma senha com pelo menos 6 caracteres.', 'bad'); return; }
+    if (!email) { status('Coloque seu telefone com DDD, ex.: (13) 99999-9999.', 'bad'); return; }
+    if (senha.length < 6) { status('A senha precisa ter pelo menos 6 caracteres.', 'bad'); return; }
     cfg = { url, chave, email };
     status('Entrando…');
     try {
@@ -185,7 +198,7 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
         const cad = await pedir('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: senha }) }, false);
         if (!cad || !cad.access_token) {
           cfg = {}; guardar();
-          status('📧 Conta criada. Abra o e-mail que o Supabase mandou, confirme, e toque em "Entrar" de novo.', 'ok');
+          status('Conta criada, mas o Supabase pediu confirmação por e-mail. Desligue "Confirm email" no Supabase e toque em Entrar de novo.', 'bad');
           return;
         }
         sessao = cad;
@@ -260,7 +273,7 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     ['nuvem-url', 'nuvem-chave'].forEach(id => { $(id).hidden = true; const l = document.querySelector(`label[for="${id}"]`); if (l) l.hidden = true; });
     const ajuda = document.querySelector('.nuvem-ajuda'); if (ajuda) ajuda.hidden = true;
   }
-  if (cfg.email) $('nuvem-email').value = cfg.email;
+  if (cfg.email) $('nuvem-email').value = mostrarLogin(cfg.email);
   telas();
   if (ligada()) { mostrarLigada(); puxar(); }
 })();
