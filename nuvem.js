@@ -185,7 +185,7 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     const email = loginDe($('nuvem-email').value), senha = $('nuvem-senha').value;
     if (!/^https:\/\/.+\.supabase\.(co|in)\/?$/.test(url)) { status('Confira o Project URL: algo como https://xxxx.supabase.co', 'bad'); return; }
     if (chave.length < 20) { status('Cole a chave "anon public" completa.', 'bad'); return; }
-    if (!email) { status('Coloque seu telefone com DDD, ex.: (13) 99999-9999.', 'bad'); return; }
+    if (!email) { status('Coloque seu e-mail.', 'bad'); return; }
     if (senha.length < 6) { status('A senha precisa ter pelo menos 6 caracteres.', 'bad'); return; }
     cfg = { url, chave, email };
     status('Entrando…');
