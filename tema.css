@@ -266,3 +266,24 @@ body.rx-aberto { overflow: hidden; }
 .atalhos-painel .btn-sec { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
 .abas button { font-size: 12px; }
 main h1 { padding-right: 150px; }
+
+.rx-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rx-cab .rotulo { margin: 0; }
+.rx-modo { border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.rx-modo.sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rx-barras.duplas .par .pilha { display: flex; flex-direction: column-reverse; justify-content: flex-start; width: 45%; max-width: 10px; height: 100%; }
+.rx-barras.duplas .par .pilha i { width: 100%; max-width: none; background: var(--bad); border-radius: 0; }
+.rx-barras.duplas .par .pilha i:first-child { border-radius: 0 0 2px 2px; }
+.rx-barras.duplas .par .pilha i.prev { background: color-mix(in srgb, var(--bad) 35%, transparent); border-radius: 4px 4px 0 0; }
+.rx-ponto.prev { background: color-mix(in srgb, var(--bad) 35%, transparent); }
+.rx-barra.marcado { background: var(--accent-soft); border-radius: 8px; outline: 2px solid var(--accent); }
+.rx-tabela { list-style: none; padding: 0; margin: 10px 0 0; font-size: 14px; }
+.rx-tabela li { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 6px; padding: 7px 6px; border-top: 1px solid var(--line); text-align: right; cursor: pointer; border-radius: 8px; }
+.rx-tabela li span:first-child { text-align: left; text-transform: capitalize; }
+.rx-tabela li.cab { color: var(--muted); font-size: 12px; cursor: default; border-top: 0; }
+.rx-tabela li.marcado { background: var(--accent-soft); }
+.rx-tabela small { color: var(--muted); }
+.rx-selecao { outline: 2px solid var(--accent); }
+.sim-caixa.tres { grid-template-columns: repeat(3, 1fr); }
+.sim-caixa.tres > div { background: var(--soft); }
+.sim-caixa.tres strong { font-size: 16px; }
