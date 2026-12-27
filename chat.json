@@ -1,4 +1,241 @@
 {
-  "gastos": [],
-  "apagar": []
+ "gastos": [],
+ "apagar": [],
+ "negativacoes": [
+  {
+   "id": "n27-credsystem",
+   "credor": "Credsystem",
+   "valor": 1617.57,
+   "oferta": 537.48,
+   "status": "negativada",
+   "opcoes": [
+    {
+     "n": 2,
+     "parcela": 305.17,
+     "total": 610.34
+    },
+    {
+     "n": 3,
+     "parcela": 205.61,
+     "total": 616.83
+    },
+    {
+     "n": 4,
+     "parcela": 155.83,
+     "total": 623.32
+    },
+    {
+     "n": 5,
+     "parcela": 0,
+     "total": 629.81
+    },
+    {
+     "n": 6,
+     "parcela": 0,
+     "total": 669.49
+    },
+    {
+     "n": 7,
+     "parcela": 0,
+     "total": 675.98
+    },
+    {
+     "n": 8,
+     "parcela": 0,
+     "total": 682.47
+    },
+    {
+     "n": 9,
+     "parcela": 0,
+     "total": 688.96
+    },
+    {
+     "n": 10,
+     "parcela": 0,
+     "total": 695.45
+    },
+    {
+     "n": 11,
+     "parcela": 0,
+     "total": 701.94
+    },
+    {
+     "n": 12,
+     "parcela": 0,
+     "total": 708.43
+    },
+    {
+     "n": 13,
+     "parcela": 0,
+     "total": 714.92
+    },
+    {
+     "n": 14,
+     "parcela": 0,
+     "total": 721.41
+    },
+    {
+     "n": 15,
+     "parcela": 0,
+     "total": 727.9
+    }
+   ],
+   "obs": "Até 15x no boleto"
+  },
+  {
+   "id": "n27-simplic",
+   "credor": "Simplic",
+   "valor": 3510.33,
+   "oferta": 482.35,
+   "status": "atrasada",
+   "opcoes": [
+    {
+     "n": 2,
+     "parcela": 337.65,
+     "total": 675.3
+    },
+    {
+     "n": 3,
+     "parcela": 225.1,
+     "total": 675.3
+    },
+    {
+     "n": 4,
+     "parcela": 168.83,
+     "total": 675.32
+    },
+    {
+     "n": 5,
+     "parcela": 135.06,
+     "total": 675.3
+    },
+    {
+     "n": 6,
+     "parcela": 112.55,
+     "total": 675.3
+    },
+    {
+     "n": 7,
+     "parcela": 124.04,
+     "total": 868.28
+    },
+    {
+     "n": 8,
+     "parcela": 108.53,
+     "total": 868.24
+    },
+    {
+     "n": 9,
+     "parcela": 96.47,
+     "total": 868.23
+    },
+    {
+     "n": 10,
+     "parcela": 86.83,
+     "total": 868.3
+    }
+   ],
+   "obs": "Até 10x no boleto"
+  },
+  {
+   "id": "n27-estacio",
+   "credor": "Estácio de Sá",
+   "valor": 2673.45,
+   "oferta": 1604.06,
+   "status": "atrasada",
+   "opcoes": [
+    {
+     "n": 2,
+     "parcela": 1069.39,
+     "total": 2138.78
+    },
+    {
+     "n": 3,
+     "parcela": 712.93,
+     "total": 2138.79
+    },
+    {
+     "n": 4,
+     "parcela": 614.83,
+     "total": 2459.32
+    },
+    {
+     "n": 5,
+     "parcela": 502.19,
+     "total": 2510.95
+    },
+    {
+     "n": 6,
+     "parcela": 427.47,
+     "total": 2564.82
+    },
+    {
+     "n": 7,
+     "parcela": 374.43,
+     "total": 2621.01
+    },
+    {
+     "n": 8,
+     "parcela": 334.97,
+     "total": 2679.76
+    },
+    {
+     "n": 9,
+     "parcela": 304.57,
+     "total": 2741.13
+    },
+    {
+     "n": 10,
+     "parcela": 280.55,
+     "total": 2805.5
+    }
+   ],
+   "obs": "Grupo de 5 dívidas · até 10x no boleto"
+  },
+  {
+   "id": "n27-claro3",
+   "credor": "Claro",
+   "valor": 240.96,
+   "oferta": 84.33,
+   "status": "atrasada",
+   "opcoes": [],
+   "obs": "Grupo de 3 dívidas"
+  },
+  {
+   "id": "n27-claro2",
+   "credor": "Claro",
+   "valor": 150.17,
+   "oferta": 82.59,
+   "status": "atrasada",
+   "opcoes": [],
+   "obs": "Grupo de 2 dívidas"
+  },
+  {
+   "id": "n27-pagaleve",
+   "credor": "Pagaleve",
+   "valor": 79.4,
+   "oferta": 55.58,
+   "status": "atrasada",
+   "opcoes": [],
+   "obs": ""
+  },
+  {
+   "id": "n27-gooroo1",
+   "credor": "Gooroo",
+   "valor": 382.07,
+   "oferta": 114.62,
+   "status": "atrasada",
+   "opcoes": [],
+   "obs": ""
+  },
+  {
+   "id": "n27-gooroo2",
+   "credor": "Gooroo",
+   "valor": 890.39,
+   "oferta": 267.12,
+   "status": "atrasada",
+   "opcoes": [],
+   "obs": ""
+  }
+ ]
 }
