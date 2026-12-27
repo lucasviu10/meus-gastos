@@ -172,11 +172,11 @@
       const prox = new Set(prev[i + 1].itens.map(x => x.nome));
       const acabam = prev[i].itens.filter(x => !x.fixa && !prox.has(x.nome));
       const dif = r2(prev[i].total - prev[i + 1].total);
-      if (acabam.length && dif > 0) quedas.push(`<li><b>${window.compromissos.nomeMes(prev[i + 1].mes, true)}</b>: cai ${brl(dif)} · acaba ${escapar([...new Set(acabam.map(x => x.nome))].slice(0, 3).join(', '))}</li>`);
+      if (acabam.length && dif > 0) quedas.push(`<li><b>${window.compromissos.nomeMes(prev[i + 1].mes, true)}</b>: cai ${brl(dif)} · acaba ${escapar((n => n.length > 4 ? n.slice(0, 4).join(', ') + ` e mais ${n.length - 4}` : n.join(', '))([...new Set(acabam.map(x => x.nome))]))}</li>`);
     }
     const aberto = barraAberta && prev.some(p => p.mes === barraAberta) ? painelMes(barraAberta) : '';
     return `<div class="card rx-card"><p class="rotulo">Gastos futuros (contas + cartão) <small class="sub">· toque num mês</small></p><div class="rx-barras">${barras}</div>${aberto}
-      ${quedas.length ? `<p class="rotulo-suave" style="margin-top:12px">Quando vai diminuir</p><ul class="rx-quedas">${quedas.slice(0, 5).join('')}</ul>` : '<p class="sub">Nenhuma parcela termina nos próximos 12 meses.</p>'}</div>`;
+      ${quedas.length ? `<p class="rotulo-suave" style="margin-top:12px">Quando vai diminuir</p><ul class="rx-quedas">${quedas.join('')}</ul>` : '<p class="sub">Nenhuma parcela termina nos próximos 12 meses.</p>'}</div>`;
   }
   // Mês a mês de qualquer ano: real nos meses que já passaram, previsto nos que vêm.
   // Modo "Selecionar vários": toca nos meses e vê a soma deles (pode misturar anos).
