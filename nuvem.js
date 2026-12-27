@@ -78,6 +78,29 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
       body: JSON.stringify({ user_id: cfg.usuario, dados, atualizado: agora }),
     });
     cfg.ultimoSync = agora; cfg.mudouLocal = false; guardar();
+    copiaDoDia().catch(() => {});
+  }
+
+  // ---------- cópias diárias escondidas (uma por dia, guarda 60 dias) ----------
+  async function copiaDoDia() {
+    const dia = isoDia(new Date());
+    await pedir(`/rest/v1/meus_gastos_copias?on_conflict=user_id,dia`, {
+      method: 'POST', keepalive: true,
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ user_id: cfg.usuario, dia, dados, atualizado: new Date().toISOString() }),
+    });
+    if (cfg.ultimaCopia !== dia) { // 1x por dia: apaga as com mais de 60 dias
+      const corte = isoDia(new Date(Date.now() - 60 * 864e5));
+      pedir(`/rest/v1/meus_gastos_copias?user_id=eq.${cfg.usuario}&dia=lt.${corte}`, { method: 'DELETE' }).catch(() => {});
+    }
+    cfg.ultimaCopia = dia; guardar();
+  }
+  async function listarCopias() {
+    return pedir(`/rest/v1/meus_gastos_copias?select=dia,atualizado&user_id=eq.${cfg.usuario}&order=dia.desc`, { method: 'GET' });
+  }
+  async function lerCopia(dia) {
+    const l = await pedir(`/rest/v1/meus_gastos_copias?select=dados,atualizado&user_id=eq.${cfg.usuario}&dia=eq.${dia}`, { method: 'GET' });
+    return l && l[0];
   }
 
   // ---------- trocar os dados do app pelos da nuvem ----------
@@ -98,17 +121,29 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     catch (e) { status(e.status === 401 ? '⚠️ Sessão expirou. Desconecte e entre de novo.' : '⚠️ Não consegui salvar na nuvem agora. Tento de novo sozinho.', 'bad'); }
     enviando = false;
   }
+  function copiaLocal() { // últimos 7 dias guardados no próprio celular, escondidos
+    try {
+      const k = 'meus-gastos-copias', c = JSON.parse(localStorage.getItem(k) || '{}');
+      c[isoDia(new Date())] = dados;
+      Object.keys(c).sort().slice(0, -7).forEach(d => delete c[d]);
+      localStorage.setItem(k, JSON.stringify(c));
+    } catch (e) {}
+  }
   salvar = function () {
-    salvarLocal();
+    salvarLocal(); copiaLocal();
     if (!ligada()) return;
     cfg.mudouLocal = true; guardar();
     clearTimeout(timer);
     timer = setTimeout(enviarAgora, 3000);
   };
+  // ao fechar ou ir para segundo plano: salva na hora. Ao abrir: traz e confere a cópia do dia.
+  const aoSair = () => { if (ligada() && (cfg.mudouLocal || cfg.ultimaCopia !== isoDia(new Date()))) enviarAgora(); };
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && ligada() && cfg.mudouLocal) enviarAgora();
-    if (document.visibilityState === 'visible' && ligada()) puxar();
+    if (document.visibilityState === 'hidden') aoSair();
+    if (document.visibilityState === 'visible' && ligada()) puxar().then(() => { if (cfg.ultimaCopia !== isoDia(new Date())) copiaDoDia().catch(() => {}); });
   });
+  window.addEventListener('pagehide', aoSair);
+  copiaLocal();
   window.addEventListener('online', () => { if (ligada()) { if (cfg.mudouLocal) enviarAgora(); else puxar(); } });
 
   // ---------- ao abrir: traz da nuvem o que mudou em outro aparelho ----------
@@ -184,6 +219,23 @@ create policy "meus gastos: atualizar" on public.meus_gastos for update using (a
     remotoPendente = null; $('nuvem-escolha').hidden = true; telas();
     status('Enviando os dados deste celular…'); await enviarAgora();
   });
+  // restaurar uma cópia (fica escondido dentro de Ajustes)
+  const det = $('nuvem-copias');
+  if (det) det.addEventListener('toggle', async () => {
+    if (!det.open) return;
+    const sel = $('copia-dia'); sel.innerHTML = '<option>Carregando…</option>';
+    try {
+      const l = await listarCopias();
+      sel.innerHTML = l.length ? l.map(c => `<option value="${c.dia}">${c.dia.slice(8)}/${c.dia.slice(5, 7)}/${c.dia.slice(0, 4)} · ${quando(c.atualizado).split(' às ')[1] || ''}</option>`).join('') : '<option value="">Nenhuma cópia ainda</option>';
+    } catch (e) { sel.innerHTML = '<option value="">Não consegui buscar agora</option>'; }
+  });
+  if ($('copia-restaurar')) $('copia-restaurar').addEventListener('click', async () => {
+    const dia = $('copia-dia').value; if (!dia) return;
+    if (!confirm(`Voltar seus dados para como estavam em ${dia.slice(8)}/${dia.slice(5, 7)}? O que você lançou depois disso será trocado.`)) return;
+    try { const c = await lerCopia(dia); if (!c) return; aplicarDaNuvem({ dados: c.dados, atualizado: new Date().toISOString() }); cfg.mudouLocal = true; guardar(); enviarAgora(); alert('Pronto, dados restaurados.'); }
+    catch (e) { alert('Não consegui restaurar agora. Tente de novo com internet.'); }
+  });
+
   $('nuvem-agora').addEventListener('click', async () => {
     status('Sincronizando…');
     if (cfg.mudouLocal) await enviarAgora(); else await puxar();

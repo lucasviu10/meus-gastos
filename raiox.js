@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const tela = $('raiox');
   if (!tela) return;
-  let periodo = 'mes', deslocamento = 0, catAberta = null;
+  let periodo = 'mes', deslocamento = 0, catAberta = null, detAberto = null;
 
   const CORES = ['#0e5a47', '#2f9e78', '#7cc9a8', '#e3a32b', '#d9603b', '#5b6fd6', '#a45bd6', '#3aa0c8', '#c7487a', '#8a8f8c', '#b5b9b7'];
   const corCat = id => CORES[Math.max(0, CATEGORIAS.findIndex(c => c.id === id)) % CORES.length];
@@ -44,7 +44,8 @@
     const porCat = {};
     gastos.forEach(g => { porCat[g.categoria] = (porCat[g.categoria] || 0) + g.valor; });
     const fixo = soma(gastos.filter(g => g.origem === 'conta' || ['contas', 'assinaturas'].includes(g.categoria)));
-    return { gastos, entradas, saiu: soma(gastos), entrou: soma(entradas), semRegistro, porCat, fixo };
+    const ehFixo = g => g.origem === 'conta' || ['contas', 'assinaturas'].includes(g.categoria);
+    return { gastos, entradas, ajustes: ent.filter(e => e.ajuste && e.valor < 0), saiu: soma(gastos), entrou: soma(entradas), semRegistro, porCat, fixo, ehFixo };
   }
 
   // ---------- desenho: anel SVG ----------
@@ -55,7 +56,7 @@
     const positivas = partes.filter(x => x.valor > 0);
     const arcos = total > 0 ? positivas.map(x => {
       const frac = x.valor / total, len = Math.max(0, frac * C - (positivas.length > 1 ? 2 : 0));
-      const el = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${x.cor}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc * C}" ${x.id ? `data-fatia="${x.id}"` : ''} style="cursor:${x.id ? 'pointer' : 'default'}"/>`;
+      const el = `<circle r="${R}" cx="90" cy="90" fill="none" stroke="${x.cor}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc * C}" ${x.id ? `data-fatia="${x.id}"` : x.det ? `data-det="${x.det}"` : ''} style="cursor:${x.id || x.det ? 'pointer' : 'default'}"/>`;
       acc += frac; return el;
     }).join('') : '';
     return `<svg class="rx-anel" viewBox="0 0 180 180" width="${tam}" height="${tam}" role="img">
@@ -74,7 +75,16 @@
   }
   const curto = v => (typeof valoresOcultos !== 'undefined' && valoresOcultos) ? '•••' : v >= 10000 ? `${(v / 1000).toFixed(0)} mil` : v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')} mil` : brl(v).replace('R$', '').trim();
   const rotuloBarra = v => (typeof valoresOcultos !== 'undefined' && valoresOcultos) ? '' : v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : String(Math.round(v));
-  const legenda = itens => `<ul class="rx-legenda">${itens.map(x => `<li ${x.id ? `data-fatia="${x.id}"` : ''}><i style="background:${x.cor}"></i><span>${escapar(x.nome)}</span><b class="num">${brl(x.valor)}</b>${x.extra || ''}</li>`).join('')}</ul>`;
+  const legenda = itens => `<ul class="rx-legenda">${itens.map(x => `<li ${x.id ? `data-fatia="${x.id}"` : x.det ? `data-det="${x.det}" class="${detAberto === x.det ? 'aberto' : ''}"` : ''}><i style="background:${x.cor}"></i><span>${escapar(x.nome)}</span><b class="num">${brl(x.valor)}</b>${x.extra || ''}</li>`).join('')}</ul>`;
+  // lista de detalhes que abre ao tocar num pedaço do gráfico
+  function detalhes(det, titulo, itens) {
+    if (detAberto !== det) return '';
+    if (!itens.length) return `<div class="rx-detalhe"><p class="sub">Nada aqui neste período.</p></div>`;
+    return `<div class="rx-detalhe"><p class="rotulo-suave">${escapar(titulo)} · ${itens.length}</p><ul class="lista compacta">${itens.slice(0, 15).map(i =>
+      `<li><span class="desc">${escapar(i.nome)}${i.sub ? `<small>${escapar(i.sub)}</small>` : ''}</span><span class="valor num">${brl(i.valor)}</span></li>`).join('')}</ul>${itens.length > 15 ? `<p class="sub">+ ${itens.length - 15} itens</p>` : ''}</div>`;
+  }
+  const dm = d => `${d.slice(8)}/${d.slice(5, 7)}`;
+  const deGastos = l => [...l].sort((a, b) => b.valor - a.valor).map(g => ({ nome: g.descricao, sub: `${dm(g.data)} · ${(CAT[g.categoria] || CAT.outros).nome}`, valor: g.valor }));
   const delta = (a, b) => {
     if (!b) return a ? '<em class="rx-novo">novo</em>' : '';
     const pct = Math.round(((a - b) / b) * 100);
@@ -85,11 +95,14 @@
   // ---------- blocos ----------
   function blocoBalanco(n) {
     const saidas = r2(n.saiu + n.semRegistro), saldo = r2(n.entrou - saidas);
-    const partes = [{ nome: 'Entrou', valor: n.entrou, cor: 'var(--ok)' }, { nome: 'Saiu', valor: n.saiu, cor: 'var(--bad)' }];
-    if (n.semRegistro > 0) partes.push({ nome: 'Saiu sem registro', valor: n.semRegistro, cor: 'var(--warn)' });
+    const partes = [{ nome: 'Entrou', valor: n.entrou, cor: 'var(--ok)', det: 'bal-ent' }, { nome: 'Saiu', valor: n.saiu, cor: 'var(--bad)', det: 'bal-sai' }];
+    if (n.semRegistro > 0) partes.push({ nome: 'Saiu sem registro', valor: n.semRegistro, cor: 'var(--warn)', det: 'bal-aj' });
+    const det = detalhes('bal-ent', 'Entradas', [...n.entradas].sort((a, b) => b.valor - a.valor).map(e => ({ nome: e.descricao, sub: dm(e.data), valor: e.valor })))
+      + detalhes('bal-sai', 'Maiores saídas', deGastos(n.gastos))
+      + detalhes('bal-aj', 'Ajustes de saldo', (n.ajustes || []).map(e => ({ nome: e.descricao, sub: dm(e.data), valor: -e.valor })));
     const aviso = !n.entrou ? '<p class="sub">Você ainda não lançou receitas neste período. Use <b>Entrada</b> na tela de lançar.</p>' : '';
     return `<div class="card rx-card"><p class="rotulo">Gastos × receitas</p>
-      <div class="rx-linha">${anel(partes, (saldo >= 0 ? '+' : '−') + curto(Math.abs(saldo)), 'saldo')}${legenda(partes)}</div>${aviso}</div>`;
+      <div class="rx-linha">${anel(partes, (saldo >= 0 ? '+' : '−') + curto(Math.abs(saldo)), 'saldo')}${legenda(partes)}</div>${det}${aviso}</div>`;
   }
   function blocoCategorias(n, nAnt) {
     const cats = Object.entries(n.porCat).sort((a, b) => b[1] - a[1]);
@@ -107,19 +120,26 @@
   }
   function blocoComparacao(n, nAnt) {
     const a = n.saiu, b = nAnt.saiu;
-    const partes = [{ nome: 'Agora', valor: a, cor: 'var(--accent)' }, { nome: NOME_ANT[periodo].replace(/^./, c => c.toUpperCase()), valor: b, cor: 'var(--muted)' }];
+    const partes = [{ nome: 'Agora', valor: a, cor: 'var(--accent)', det: 'cmp' }, { nome: NOME_ANT[periodo].replace(/^./, c => c.toUpperCase()), valor: b, cor: 'var(--muted)', det: 'cmp' }];
+    let tabela = '';
+    if (detAberto === 'cmp') {
+      const ids = [...new Set([...Object.keys(n.porCat), ...Object.keys(nAnt.porCat)])].sort((x, y) => (n.porCat[y] || 0) - (n.porCat[x] || 0));
+      tabela = `<div class="rx-detalhe"><p class="rotulo-suave">Por categoria: agora × ${NOME_ANT[periodo]}</p><ul class="lista compacta">${ids.map(id =>
+        `<li><span class="desc">${escapar((CAT[id] || CAT.outros).nome)}<small>antes ${brl(nAnt.porCat[id] || 0)}</small></span><span class="valor num">${brl(n.porCat[id] || 0)} ${delta(n.porCat[id] || 0, nAnt.porCat[id] || 0)}</span></li>`).join('')}</ul></div>`;
+    }
     let frase = 'Ainda não há dados do período anterior para comparar.';
     if (b > 0) {
       const dif = r2(a - b);
       frase = dif > 0 ? `Você gastou <b class="bad">${brl(dif)} a mais</b> que ${NOME_ANT[periodo]}.` : dif < 0 ? `Você gastou <b class="ok">${brl(-dif)} a menos</b> que ${NOME_ANT[periodo]}. Boa!` : 'Igual ao período anterior.';
     }
-    return `<div class="card rx-card"><p class="rotulo">Comparação</p><div class="rx-linha">${anel(partes, delta(a, b).replace(/<[^>]+>/g, '') || '—', 'vs anterior', 150)}${legenda(partes)}</div><p class="sub">${frase}</p></div>`;
+    return `<div class="card rx-card"><p class="rotulo">Comparação</p><div class="rx-linha">${anel(partes, delta(a, b).replace(/<[^>]+>/g, '') || '—', 'vs anterior', 150)}${legenda(partes)}</div><p class="sub">${frase} <small>Toque para ver por categoria.</small></p>${tabela}</div>`;
   }
   function blocoFixo(n) {
     if (!n.saiu) return '';
-    const partes = [{ nome: 'Fixo', valor: n.fixo, cor: 'var(--accent)' }, { nome: 'Dia a dia', valor: r2(n.saiu - n.fixo), cor: '#e3a32b' }];
+    const partes = [{ nome: 'Fixo', valor: n.fixo, cor: 'var(--accent)', det: 'fx-f' }, { nome: 'Dia a dia', valor: r2(n.saiu - n.fixo), cor: '#e3a32b', det: 'fx-d' }];
+    const det = detalhes('fx-f', 'Gastos fixos', deGastos(n.gastos.filter(n.ehFixo))) + detalhes('fx-d', 'Dia a dia', deGastos(n.gastos.filter(g => !n.ehFixo(g))));
     const pct = Math.round((n.fixo / n.saiu) * 100);
-    return `<div class="card rx-card"><p class="rotulo">Fixo × dia a dia</p><div class="rx-linha">${anel(partes, pct + '%', 'fixo', 150)}${legenda(partes)}</div>
+    return `<div class="card rx-card"><p class="rotulo">Fixo × dia a dia</p><div class="rx-linha">${anel(partes, pct + '%', 'fixo', 150)}${legenda(partes)}</div>${det}
       <p class="sub">Fixo = contas, assinaturas e parcelas. ${pct > 50 ? 'Mais da metade já sai fixo todo mês: o espaço para cortar está nas assinaturas e contas que dá para renegociar.' : 'A maior parte é do dia a dia: é aí que cortar dá resultado mais rápido.'}</p></div>`;
   }
   function blocoMes() {
@@ -133,8 +153,10 @@
       const f = gasto / orc;
       lim = `<div class="rx-meia">${medidor(f, f > 1 ? 'var(--bad)' : f > 0.8 ? 'var(--warn)' : 'var(--ok)')}<p class="sub">${brl(gasto)} de ${brl(orc)} do limite</p></div>`;
     } else lim = '<p class="sub">Coloque o <b>limite do mês</b> em Ajustes para ver o medidor.</p>';
-    const partes = [{ nome: 'Já paguei', valor: pago, cor: 'var(--ok)' }, { nome: 'Falta pagar', valor: falta, cor: 'var(--bad)' }];
-    return `<div class="card rx-card"><p class="rotulo">Contas deste mês</p><div class="rx-linha">${anel(partes, curto(falta), 'falta', 150)}${legenda(partes)}</div>
+    const partes = [{ nome: 'Já paguei', valor: pago, cor: 'var(--ok)', det: 'ct-p' }, { nome: 'Falta pagar', valor: falta, cor: 'var(--bad)', det: 'ct-f' }];
+    const det = detalhes('ct-p', 'Já pagas', deGastos(dados.gastos.filter(g => g.data.startsWith(km) && g.origem === 'conta')))
+      + detalhes('ct-f', 'Falta pagar', window.compromissos.resumo().itens.map(i => ({ nome: i.nome, sub: i.tipo === 'fatura' ? 'fatura do cartão' : 'conta', valor: i.valor })));
+    return `<div class="card rx-card"><p class="rotulo">Contas deste mês</p><div class="rx-linha">${anel(partes, curto(falta), 'falta', 150)}${legenda(partes)}</div>${det}
       <p class="rotulo" style="margin-top:14px">Limite do mês</p>${lim}</div>`;
   }
   function blocoFuturo() {
@@ -142,7 +164,7 @@
     const prev = window.compromissos.previsao(12);
     if (!prev.some(p => p.total > 0)) return `<div class="card rx-card"><p class="rotulo">Gastos futuros</p><p class="sub">Cadastre contas e compras no cartão para ver a previsão.</p></div>`;
     const max = Math.max(...prev.map(p => p.total), 1);
-    const barras = prev.map(p => `<div class="rx-barra" title="${brl(p.total)}"><span class="num">${rotuloBarra(p.total)}</span><i style="height:${Math.max(3, (p.total / max) * 100)}%"></i><small>${window.compromissos.nomeMes(p.mes, true)}</small></div>`).join('');
+    const barras = prev.map(p => `<div class="rx-barra" data-mes="${p.mes}" title="${brl(p.total)}"><span class="num">${rotuloBarra(p.total)}</span><i style="height:${Math.max(3, (p.total / max) * 100)}%"></i><small>${window.compromissos.nomeMes(p.mes, true)}</small></div>`).join('');
     // quando cai: itens que somem de um mês para o outro
     const quedas = [];
     for (let i = 0; i < prev.length - 1; i++) {
@@ -151,7 +173,7 @@
       const dif = r2(prev[i].total - prev[i + 1].total);
       if (acabam.length && dif > 0) quedas.push(`<li><b>${window.compromissos.nomeMes(prev[i + 1].mes, true)}</b>: cai ${brl(dif)} · acaba ${escapar([...new Set(acabam.map(x => x.nome))].slice(0, 3).join(', '))}</li>`);
     }
-    return `<div class="card rx-card"><p class="rotulo">Gastos futuros (contas + cartão)</p><div class="rx-barras">${barras}</div>
+    return `<div class="card rx-card"><p class="rotulo">Gastos futuros (contas + cartão) <small class="sub">· toque num mês</small></p><div class="rx-barras">${barras}</div>
       ${quedas.length ? `<p class="rotulo-suave" style="margin-top:12px">Quando vai diminuir</p><ul class="rx-quedas">${quedas.slice(0, 5).join('')}</ul>` : '<p class="sub">Nenhuma parcela termina nos próximos 12 meses.</p>'}</div>`;
   }
   function blocoAno() {
@@ -163,8 +185,8 @@
     });
     const max = Math.max(...meses.map(m => Math.max(m.saiu, m.entrou)), 1);
     const nm = km => new Date(km + '-15').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-    return `<div class="card rx-card"><p class="rotulo">Mês a mês</p><div class="rx-barras duplas">${meses.map(m =>
-      `<div class="rx-barra"><div class="par"><i class="ent" style="height:${(m.entrou / max) * 100}%"></i><i style="height:${(m.saiu / max) * 100}%"></i></div><small>${nm(m.km)}</small></div>`).join('')}</div>
+    return `<div class="card rx-card"><p class="rotulo">Mês a mês <small class="sub">· toque num mês</small></p><div class="rx-barras duplas">${meses.map(m =>
+      `<div class="rx-barra" data-mes="${m.km}"><div class="par"><i class="ent" style="height:${(m.entrou / max) * 100}%"></i><i style="height:${(m.saiu / max) * 100}%"></i></div><small>${nm(m.km)}</small></div>`).join('')}</div>
       <p class="sub"><span class="rx-ponto ent"></span> Entrou · <span class="rx-ponto"></span> Saiu</p></div>`;
   }
   function previstoMeses() { // mapa YYYY-MM -> previsão, até 5 anos à frente
@@ -182,8 +204,8 @@
       const total = r2(meses.reduce((s2, x) => s2 + x.v, 0));
       if (!total) return `<div class="card rx-card"><p class="rotulo">Previsto em ${ano}</p><p class="sub">Nenhuma conta ou parcela cadastrada para este ano.</p></div>`;
       const max = Math.max(...meses.map(x => x.v), 1);
-      return `<div class="card rx-card"><p class="rotulo">Previsto em ${ano} (contas + cartão)</p><p class="valor-medio num">${brl(total)}</p>
-        <div class="rx-barras">${meses.map(x => `<div class="rx-barra"><span class="num">${x.v ? rotuloBarra(x.v) : ''}</span><i style="height:${Math.max(x.v ? 3 : 0, (x.v / max) * 100)}%"></i><small>${nm(x.k)}</small></div>`).join('')}</div>
+      return `<div class="card rx-card"><p class="rotulo">Previsto em ${ano} <small class="sub">· toque num mês</small></p><p class="valor-medio num">${brl(total)}</p>
+        <div class="rx-barras">${meses.map(x => `<div class="rx-barra" data-mes="${x.k}"><span class="num">${x.v ? rotuloBarra(x.v) : ''}</span><i style="height:${Math.max(x.v ? 3 : 0, (x.v / max) * 100)}%"></i><small>${nm(x.k)}</small></div>`).join('')}</div>
         <p class="sub">Só o que já está cadastrado. Gastos do dia a dia não entram na previsão.</p></div>`;
     }
     const k = p.ini.slice(0, 7);
@@ -192,9 +214,10 @@
     if (periodo !== 'mes') return '';
     const grupos = {};
     x.itens.forEach(i => { const g = i.cartao ? `Cartão ${i.cartao}` : i.nome; grupos[g] = (grupos[g] || 0) + i.valor; });
-    const partes = Object.entries(grupos).sort((a, b) => b[1] - a[1]).map(([nome, v], i) => ({ nome, valor: r2(v), cor: CORES[i % CORES.length] }));
+    const partes = Object.entries(grupos).sort((a, b) => b[1] - a[1]).map(([nome, v], i) => ({ nome, valor: r2(v), cor: CORES[i % CORES.length], det: 'pv-' + i }));
+    const det = partes.map(pt => detalhes(pt.det, pt.nome, x.itens.filter(i => (i.cartao ? `Cartão ${i.cartao}` : i.nome) === pt.nome).map(i => ({ nome: i.nome, sub: i.fixa ? 'todo mês' : 'parcela', valor: i.valor })))).join('');
     return `<div class="card rx-card"><p class="rotulo">${k === km ? 'Ainda vai sair este mês' : 'Previsto para ' + p.nome}</p>
-      <div class="rx-linha">${anel(partes, curto(x.total), 'previsto')}</div>${legenda(partes)}
+      <div class="rx-linha">${anel(partes, curto(x.total), 'previsto')}</div>${legenda(partes)}${det}
       <p class="sub">Contas, parcelas e faturas já cadastradas.</p></div>`;
   }
   function blocoTop(n) {
@@ -250,7 +273,7 @@
   window.abrirRaioX = abrir;
 
   $('rx-fechar').addEventListener('click', fechar);
-  $('rx-periodos').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (!b) return; periodo = b.dataset.per; deslocamento = 0; catAberta = null; desenhar(); });
+  $('rx-periodos').addEventListener('click', e => { const b = e.target.closest('[data-per]'); if (!b) return; periodo = b.dataset.per; deslocamento = 0; catAberta = null; detAberto = null; desenhar(); });
   $('rx-ant').addEventListener('click', () => { deslocamento--; desenhar(); });
   $('rx-prox').addEventListener('click', () => { if (deslocamento < 60) { deslocamento++; desenhar(); } });
   // calendário: toque no nome do período para escolher um mês
@@ -263,12 +286,20 @@
     catAberta = null; desenhar();
   });
   $('rx-corpo').addEventListener('click', e => {
+    const bar = e.target.closest('[data-mes]');
+    if (bar) { // abre o mês da barra
+      const [a, m] = bar.dataset.mes.split('-').map(Number), h = new Date();
+      periodo = 'mes'; deslocamento = (a - h.getFullYear()) * 12 + (m - 1 - h.getMonth()); catAberta = null; detAberto = null;
+      desenhar(); tela.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    const d = e.target.closest('[data-det]');
+    if (d) { detAberto = detAberto === d.dataset.det ? null : d.dataset.det; desenhar(); return; }
     const f = e.target.closest('[data-fatia]'); if (!f || !CAT[f.dataset.fatia]) return;
     catAberta = catAberta === f.dataset.fatia ? null : f.dataset.fatia; desenhar();
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tela.hidden) fechar(); });
   ['btn-raiox', 'btn-raiox-painel'].forEach(id => { const b = $(id); if (b) b.addEventListener('click', abrir); });
-  $('card-saldo').addEventListener('click', e => { if (!e.target.closest('button, a, input')) abrir(); });
+  $('card-saldo').addEventListener('click', e => { if (!e.target.closest('button, a, input, form, label') && !$('card-saldo').querySelector('input')) abrir(); });
 
   const antigo = desenharTudo;
   desenharTudo = function () { antigo(); desenhar(); };

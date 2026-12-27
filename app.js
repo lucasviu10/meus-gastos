@@ -428,6 +428,7 @@ $('arquivo-import').addEventListener('change', async e => {
 
 // ---------- Abas ----------
 document.querySelectorAll('.abas button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'raiox') { if (window.abrirRaioX) window.abrirRaioX(); return; }
   document.querySelectorAll('.abas button').forEach(x => x.classList.toggle('ativa', x === b));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
   if (b.dataset.tab === 'painel') desenharPainel();
@@ -439,7 +440,7 @@ desenharChips(null);
 desenharTudo();
 
 // ---------- Funcionar como app / offline ----------
-const VERSAO_APP = '47';
+const VERSAO_APP = '49';
 if ('serviceWorker' in navigator) {
   const jaTinha = !!navigator.serviceWorker.controller;
   let recarregou = false;

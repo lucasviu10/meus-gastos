@@ -256,3 +256,13 @@ body.rx-aberto { overflow: hidden; }
 .rx-aviso { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .rx-nav .rx-nome { width: auto; height: auto; background: none; font-size: 18px; white-space: nowrap; }
 .acaba { color: var(--muted); font-size: .92em; white-space: nowrap; opacity: .85; }
+
+.rx-barra[data-mes] { cursor: pointer; }
+.rx-barra[data-mes]:active i { opacity: .7; }
+.rx-legenda li[data-det] { cursor: pointer; border-radius: 8px; padding: 2px 4px; margin: 0 -4px; }
+.rx-legenda li.aberto { background: var(--soft); }
+.rx-legenda li[data-det] span::after { content: ' ›'; color: var(--muted); }
+.atalhos-painel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.atalhos-painel .btn-sec { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+.abas button { font-size: 12px; }
+main h1 { padding-right: 150px; }

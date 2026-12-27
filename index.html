@@ -17,7 +17,6 @@
 </head>
 <body>
   <div class="botoes-topo">
-    <button id="btn-raiox" class="btn-tema" type="button" aria-label="Abrir Raio-X"><i data-i="raio"></i></button>
     <button id="btn-tema" class="btn-tema" type="button" aria-label="Trocar tema claro/escuro">🌙</button>
     <button id="btn-olho" class="btn-tema" type="button" aria-label="Esconder valores">👁️</button>
     <button id="btn-ajustes" class="btn-tema" type="button" aria-label="Ajustes">⚙️</button>
@@ -134,7 +133,10 @@
 
       <button id="painel-compromissos" type="button" class="card compromissos" hidden></button>
 
-      <button type="button" id="btn-raiox-painel" class="btn-raiox"><i data-i="raio"></i> Abrir Raio-X <small>gráficos, comparações e dicas</small></button>
+      <div class="atalhos-painel">
+        <button type="button" id="btn-ir-dividas" class="btn-sec"><i data-i="alerta"></i> Dívidas</button>
+        <button type="button" id="btn-ir-empresa" class="btn-sec"><i data-i="empresa"></i> Empresa</button>
+      </div>
       <button type="button" id="btn-ir-assistente" class="btn-sec largo"><i data-i="cerebro"></i> Ver gargalos e dicas do mês</button>
 
       <h2>Por categoria</h2>
@@ -224,6 +226,11 @@
         </div>
         <div id="nuvem-ligada" hidden>
           <button id="nuvem-agora" type="button" class="btn-sec largo"><i data-i="atualizar"></i> Sincronizar agora</button>
+          <details id="nuvem-copias" class="nuvem-ajuda"><summary>Cópias de segurança (automáticas)</summary>
+            <p class="sub">Uma cópia por dia, guardada sozinha na nuvem por 60 dias. Só use se precisar voltar no tempo.</p>
+            <select id="copia-dia" aria-label="Dia da cópia"></select>
+            <button id="copia-restaurar" type="button" class="btn-sec largo">Restaurar este dia</button>
+          </details>
           <button id="nuvem-sair" type="button" class="btn-link">Desconectar este celular</button>
         </div>
         <div id="nuvem-escolha" class="nuvem-escolha" hidden>
@@ -281,6 +288,37 @@
         <div id="ct-proximos" class="proximos"></div>
       </div>
 
+      <div class="segmento" role="tablist">
+        <button type="button" data-seg2="contas" class="sel"><i data-i="calendario"></i> Contas e parcelas</button>
+        <button type="button" data-seg2="neg"><i data-i="alerta"></i> Dívidas</button>
+      </div>
+
+      <div id="seg-neg" hidden>
+        <p class="sub">Ficam separadas das contas do mês: não entram no saldo nem no "posso gastar hoje", a não ser que você ligue "Somar no meu plano".</p>
+      <div id="neg-resumo" class="neg-painel"></div>
+      <div id="neg-lista"></div>
+      <button id="btn-nova-neg" type="button" class="btn-sec largo">+ Adicionar dívida</button>
+      <form id="form-neg" class="card" autocomplete="off" hidden>
+        <label for="neg-credor">Com quem é a dívida?</label>
+        <input id="neg-credor" type="text" placeholder="ex: banco, loja, operadora">
+        <div class="duas-colunas">
+          <div><label for="neg-valor">Valor da dívida</label><input id="neg-valor" type="text" inputmode="decimal" placeholder="ex: 1500"></div>
+          <div><label for="neg-oferta">Oferta à vista</label><input id="neg-oferta" type="text" inputmode="decimal" placeholder="opcional"></div>
+        </div>
+        <label>Situação</label>
+        <div class="repete-agendar" id="neg-status-esc">
+          <button type="button" data-st="negativada" class="sel">Já negativou</button>
+          <button type="button" data-st="atrasada">Atrasada (ainda não)</button>
+        </div>
+        <label for="neg-obs">Observação (opcional)</label>
+        <input id="neg-obs" type="text" placeholder="ex: grupo de 3 dívidas">
+        <div class="linha-botoes">
+          <button type="button" id="neg-cancelar" class="btn-sec">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar</button>
+        </div>
+      </form>
+      </div>
+
       <div id="seg-contas">
         <form id="form-agora" class="card agora" autocomplete="off">
           <label for="agora-texto"><i data-i="raio"></i> Paguei agora</label>
@@ -333,33 +371,6 @@
 
     </section>
     <!-- ABA CARTÃO -->
-    <!-- ABA DÍVIDAS -->
-    <section id="tab-dividas" class="tab">
-      <h1>Dívidas</h1>
-      <p class="sub">Ficam separadas das contas do mês: não entram no saldo nem no "posso gastar hoje", a não ser que você ligue "Somar no meu plano".</p>
-      <div id="neg-resumo" class="neg-painel"></div>
-      <div id="neg-lista"></div>
-      <button id="btn-nova-neg" type="button" class="btn-sec largo">+ Adicionar dívida</button>
-      <form id="form-neg" class="card" autocomplete="off" hidden>
-        <label for="neg-credor">Com quem é a dívida?</label>
-        <input id="neg-credor" type="text" placeholder="ex: banco, loja, operadora">
-        <div class="duas-colunas">
-          <div><label for="neg-valor">Valor da dívida</label><input id="neg-valor" type="text" inputmode="decimal" placeholder="ex: 1500"></div>
-          <div><label for="neg-oferta">Oferta à vista</label><input id="neg-oferta" type="text" inputmode="decimal" placeholder="opcional"></div>
-        </div>
-        <label>Situação</label>
-        <div class="repete-agendar" id="neg-status-esc">
-          <button type="button" data-st="negativada" class="sel">Já negativou</button>
-          <button type="button" data-st="atrasada">Atrasada (ainda não)</button>
-        </div>
-        <label for="neg-obs">Observação (opcional)</label>
-        <input id="neg-obs" type="text" placeholder="ex: grupo de 3 dívidas">
-        <div class="linha-botoes">
-          <button type="button" id="neg-cancelar" class="btn-sec">Cancelar</button>
-          <button type="submit" class="btn-primary">Salvar</button>
-        </div>
-      </form>
-    </section>
 
     <section id="tab-cartao" class="tab">
       <h1>Cartão de crédito</h1>
@@ -469,8 +480,8 @@
     <button data-tab="painel"><span></span>Painel</button>
     <button data-tab="contas"><span></span>Contas</button>
     <button data-tab="cartao"><span></span>Cartão</button>
-    <button data-tab="dividas"><span></span>Dívidas</button>
-    <button data-tab="empresa"><span></span>Empresa</button>
+    <button data-tab="raiox"><span></span>Raio-X</button>
+    <button data-tab="empresa" hidden><span></span>Empresa</button>
     <button data-tab="assistente" hidden><span></span>IA</button>
     <button data-tab="ajustes" hidden><span></span>Ajustes</button>
   </nav>
@@ -507,5 +518,6 @@
   <script src="visual.js"></script>
   <script src="zerar.js"></script>
   <script src="raiox.js"></script>
+  <script src="navegar.js"></script>
 </body>
 </html>

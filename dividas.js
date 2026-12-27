@@ -81,6 +81,18 @@
     $('neg-lista').innerHTML = html;
   }
 
+  // abas internas da aba Contas: Contas e parcelas | Dívidas
+  function mostrarSeg(qual) {
+    document.querySelectorAll('[data-seg2]').forEach(x => x.classList.toggle('sel', x.dataset.seg2 === qual));
+    $('seg-contas').hidden = qual !== 'contas';
+    $('seg-neg').hidden = qual !== 'neg';
+  }
+  document.querySelectorAll('[data-seg2]').forEach(b => b.addEventListener('click', () => mostrarSeg(b.dataset.seg2)));
+  const irDividas = $('btn-ir-dividas');
+  if (irDividas) irDividas.addEventListener('click', () => { document.querySelector('.abas button[data-tab="contas"]').click(); mostrarSeg('neg'); window.scrollTo(0, 0); });
+  const irEmpresa = $('btn-ir-empresa');
+  if (irEmpresa) irEmpresa.addEventListener('click', () => { document.querySelector('.abas button[data-tab="empresa"]').click(); window.scrollTo(0, 0); });
+
   // formulário
   let stNovo = 'negativada';
   $('neg-status-esc').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; stNovo = b.dataset.st;
