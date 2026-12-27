@@ -190,6 +190,14 @@
     return { km, saiu, entrou, previsto };
   }
   // ao tocar numa barra: o que foi e quanto, naquele mês
+  // "parcela 2 de 3 · acaba mai/27", "todo mês", "uma vez"
+  function subItem(i) {
+    const fimTxt = i.fim ? ` · acaba ${window.compromissos.nomeMes(i.fim, true).toLowerCase()}/${i.fim.slice(2, 4)}` : '';
+    const faltam = i.n ? i.n - i.k + 1 : 0; // contando esta
+    const faltaTxt = i.n && i.vp ? (i.k === i.n ? ' (última)' : ` · faltam ${faltam} (${brl(faltam * i.vp)})`) : '';
+    const parc = i.n ? `parcela ${i.k} de ${i.n}${faltaTxt}${fimTxt}` : i.fixa ? 'todo mês' : i.unica ? 'uma vez' : 'parcela';
+    return i.cartao ? `${parc} · cartão ${i.cartao}` : parc;
+  }
   function painelMes(km) {
     const cur = chaveMes(new Date());
     const prev = previstoMeses();
@@ -200,7 +208,7 @@
     const linha = (desc, sub, v, cls = '') => `<li><span class="desc">${escapar(desc)}${sub ? `<small>${escapar(sub)}</small>` : ''}</span><span class="valor num ${cls}">${brl(v)}</span></li>`;
     const grupo = (tit, total, itens) => itens.length ? `<p class="rotulo-suave">${tit} · <b class="num">${brl(total)}</b></p><ul class="lista compacta">${itens.slice(0, 12).join('')}</ul>${itens.length > 12 ? `<p class="sub">+ ${itens.length - 12} itens</p>` : ''}` : '';
     const corpo = grupo('Saiu', soma(gs), gs.map(g => linha(g.descricao, `${dm(g.data)} · ${(CAT[g.categoria] || CAT.outros).nome}`, g.valor)))
-      + grupo(km === cur ? 'Ainda vai sair' : 'Previsto', soma(pv), pv.map(i => linha(i.nome, i.cartao ? `cartão ${i.cartao}` : i.fixa ? 'todo mês' : 'parcela', i.valor)))
+      + grupo(km === cur ? 'Ainda vai sair' : 'Previsto', soma(pv), pv.map(i => linha(i.nome, subItem(i), i.valor)))
       + grupo('Entrou', soma(es), es.map(e => linha(e.descricao, dm(e.data), e.valor, 'ok')));
     return `<div class="rx-detalhe rx-mes-aberto"><div class="rx-cab"><strong>${nome.charAt(0).toUpperCase() + nome.slice(1)}</strong>
       <button type="button" class="btn-link" data-abrir-mes="${km}">Ver o mês inteiro ›</button></div>${corpo || '<p class="sub">Nada neste mês.</p>'}</div>`;
@@ -303,7 +311,7 @@
     const grupos = {};
     x.itens.forEach(i => { const g = i.cartao ? `Cartão ${i.cartao}` : i.nome; grupos[g] = (grupos[g] || 0) + i.valor; });
     const partes = Object.entries(grupos).sort((a, b) => b[1] - a[1]).map(([nome, v], i) => ({ nome, valor: r2(v), cor: CORES[i % CORES.length], det: 'pv-' + i }));
-    const det = partes.map(pt => detalhes(pt.det, pt.nome, x.itens.filter(i => (i.cartao ? `Cartão ${i.cartao}` : i.nome) === pt.nome).map(i => ({ nome: i.nome, sub: i.fixa ? 'todo mês' : 'parcela', valor: i.valor })))).join('');
+    const det = partes.map(pt => detalhes(pt.det, pt.nome, x.itens.filter(i => (i.cartao ? `Cartão ${i.cartao}` : i.nome) === pt.nome).map(i => ({ nome: i.nome, sub: subItem(i), valor: i.valor })))).join('');
     return `<div class="card rx-card"><p class="rotulo">${k === km ? 'Ainda vai sair este mês' : 'Previsto para ' + p.nome}</p>
       <div class="rx-linha">${anel(partes, curto(x.total), 'previsto')}</div>${legenda(partes)}${det}
       <p class="sub">Contas, parcelas e faturas já cadastradas.</p></div>`;

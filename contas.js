@@ -157,11 +157,19 @@
       const itens = [];
       dados.contas.forEach(c => {
         const v = i === 0 ? devidoAte(c, m) : devidoNoMes(c, m);
-        if (v > 0) itens.push({ nome: c.nome, valor: r2(v), fixa: c.tipo === 'fixa' });
+        if (v > 0) {
+          const it = { nome: c.nome, valor: r2(v), fixa: c.tipo === 'fixa', unica: c.tipo === 'unica' };
+          if (c.tipo === 'parcelada' && c.total) {
+            const d = Math.max(0, difMes(c.proxMes, m));
+            it.k = (c.pagas || 0) + d + 1; it.n = c.total; it.vp = c.valor; it.fim = addMes(c.proxMes, restantes(c) - 1);
+            if (i === 0 && v > c.valor + 0.01) it.atraso = true;
+          }
+          itens.push(it);
+        }
       });
       cartoes.forEach(u => {
         const meses = i === 0 ? u.meses.filter(x => difMes(x, m) >= 0) : (u.faturas[m] ? [m] : []);
-        meses.forEach(x => u.faturas[x].itens.forEach(p => itens.push({ nome: p.compra.descricao, valor: r2(p.valor), fixa: !!p.fixa, cartao: u.cartao.nome, cartaoId: u.cartao.id })));
+        meses.forEach(x => u.faturas[x].itens.forEach(p => itens.push({ nome: p.compra.descricao, valor: r2(p.valor), fixa: !!p.fixa, cartao: u.cartao.nome, cartaoId: u.cartao.id, ...(p.n > 1 ? { k: p.k, n: p.n, vp: r2(p.valor), fim: addMes(x, p.n - p.k) } : {}) })));
       });
       return { mes: m, total: r2(itens.reduce((s2, x) => s2 + x.valor, 0)), itens };
     });
