@@ -171,3 +171,6 @@ h2 { font-size: 12px; letter-spacing: .08em; font-weight: 650; }
 .repete-agendar button.sel { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .linha-ag-parc { display: flex; align-items: center; gap: 8px; width: 100%; }
 .linha-ag-parc label { font-size: 14px; }
+
+.grupo-parc-cartao { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; }
+#compra-vezes-n { width: 76px; border: 1.5px solid var(--line); background: var(--soft); color: var(--text); border-radius: 999px; padding: 7px 10px; font-size: 14px; text-align: center; }

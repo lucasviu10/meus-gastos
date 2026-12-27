@@ -375,7 +375,24 @@
             <button type="button" data-tc="andamento"><i data-i="parcelas"></i> Já parcelada</button>
             <button type="button" data-tc="fixa"><i data-i="repetir"></i> Fixa</button>
           </div>
-          <input id="compra-texto" type="text" placeholder="ex: 300 celular 10x">
+          <input id="compra-texto" type="text" placeholder="ex: 300 celular">
+          <div id="grupo-nova" class="grupo-parc-cartao">
+            <span class="sub">Em quantas vezes?</span>
+            <div class="atalhos-data" id="compra-vezes">
+              <button type="button" data-vezes="1" class="sel">À vista</button>
+              <button type="button" data-vezes="2">2x</button>
+              <button type="button" data-vezes="3">3x</button>
+              <button type="button" data-vezes="4">4x</button>
+              <button type="button" data-vezes="6">6x</button>
+              <button type="button" data-vezes="10">10x</button>
+              <button type="button" data-vezes="12">12x</button>
+              <input id="compra-vezes-n" type="number" inputmode="numeric" min="1" max="48" placeholder="outro" aria-label="Outro número de parcelas">
+            </div>
+            <div class="repete-agendar" id="compra-base" role="radiogroup" aria-label="O valor digitado é">
+              <button type="button" data-base="total" class="sel">Valor total</button>
+              <button type="button" data-base="parcela">Valor da parcela</button>
+            </div>
+          </div>
           <div id="grupo-andamento" class="linha-tg" hidden>
             <label for="compra-k">Estou na parcela</label>
             <input id="compra-k" type="number" inputmode="numeric" min="1" placeholder="5">
@@ -383,7 +400,7 @@
             <input id="compra-n" type="number" inputmode="numeric" min="2" placeholder="10">
           </div>
           <select id="compra-cartao" aria-label="Cartão" hidden></select>
-          <p id="compra-preview" class="preview">Valor, o que foi e parcelas. Ex: 10x de 30 tênis</p>
+          <p id="compra-preview" class="preview">Digite o valor e o que foi, e escolha as parcelas.</p>
           <button type="submit" id="compra-salvar" class="btn-primary" disabled>Salvar compra</button>
         </form>
 

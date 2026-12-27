@@ -63,7 +63,7 @@
       valor: k === n - 1 ? r2(compra.valor - base * (n - 1)) : base,
     }));
   }
-  const faturaPaga = (cartao, km) => (cartao.pagas || []).includes(km) || difMes(km, cartao.inicio) > 0;
+  const faturaPaga = (cartao, km) => (cartao.pagas || []).includes(km) || (ehMes(cartao.inicio) && difMes(km, cartao.inicio) > 0);
   function parcelasDoCartao(cartao) {
     return dados.compras.filter(c => c.cartaoId === cartao.id).flatMap(c => parcelasDa(c, cartao));
   }
@@ -470,15 +470,27 @@
 
   // ---------- Compra no cartão: "300 celular 10x" ou "10x de 30 tênis" ----------
   let tipoCompra = 'nova';
-  const PH = { nova: 'ex: 300 celular 10x', andamento: 'valor da parcela e o que é. ex: 22,80 Brasil Paralelo', fixa: 'valor por mês. ex: 140 academia' };
+  const PH = { nova: 'ex: 300 celular', andamento: 'valor da parcela e o que é. ex: 22,80 Brasil Paralelo', fixa: 'valor por mês. ex: 140 academia' };
   function mostrarTipoCompra() {
     document.querySelectorAll('#tipo-compra [data-tc]').forEach(b => b.classList.toggle('sel', b.dataset.tc === tipoCompra));
     $('grupo-andamento').hidden = tipoCompra !== 'andamento';
+    $('grupo-nova').hidden = tipoCompra !== 'nova';
     $('compra-texto').placeholder = PH[tipoCompra];
     previewCompra();
   }
   $('tipo-compra').addEventListener('click', e => { const b = e.target.closest('[data-tc]'); if (b) { tipoCompra = b.dataset.tc; mostrarTipoCompra(); } });
   ['compra-k', 'compra-n'].forEach(id => $(id).addEventListener('input', () => previewCompra()));
+  // parcelas por botão (sem precisar escrever "10x")
+  let vezes = 1, base = 'total';
+  function pintarVezes() {
+    document.querySelectorAll('#compra-vezes [data-vezes]').forEach(b => b.classList.toggle('sel', +b.dataset.vezes === vezes && !$('compra-vezes-n').value));
+    document.querySelectorAll('#compra-base [data-base]').forEach(b => b.classList.toggle('sel', b.dataset.base === base));
+    $('compra-base').hidden = vezes < 2;
+  }
+  $('compra-vezes').addEventListener('click', e => { const b = e.target.closest('[data-vezes]'); if (!b) return; vezes = +b.dataset.vezes; $('compra-vezes-n').value = ''; pintarVezes(); previewCompra(); });
+  $('compra-vezes-n').addEventListener('input', () => { const n = +$('compra-vezes-n').value; vezes = n >= 1 ? Math.min(48, n) : 1; pintarVezes(); previewCompra(); });
+  $('compra-base').addEventListener('click', e => { const b = e.target.closest('[data-base]'); if (!b) return; base = b.dataset.base; pintarVezes(); previewCompra(); });
+  pintarVezes();
   $('lista-cartoes').addEventListener('click', e => {
     const b = e.target.closest('[data-add-compra]'); if (!b) return;
     $('compra-cartao').value = b.dataset.addCompra;
@@ -489,7 +501,8 @@
     const texto = $('compra-texto').value;
     if (tipoCompra === 'nova') {
       const p = lerCompra(texto);
-      if (!(p.total > 0)) return { erro: 'Falta o valor. Ex: 300 celular 10x' };
+      if (!(p.total > 0)) return { erro: 'Falta o valor. Ex: 300 celular' };
+      if (p.parcelas === 1 && vezes > 1) { p.parcelas = vezes; if (base === 'parcela') p.total = r2(p.total * vezes); }
       return { compra: { descricao: p.descricao, valor: p.total, parcelas: p.parcelas, data: p.data, categoria: p.categoria },
         resumo: `<strong>${brl(p.total)}</strong> ${p.parcelas > 1 ? `em ${p.parcelas}x de ${brl(p.total / p.parcelas)}` : 'à vista'} · ${escapar(p.descricao)} · 1ª na fatura de ${nomeMes(vencimentoDe(c, p.data), true)}` };
     }
@@ -519,7 +532,7 @@
   function previewCompra() {
     const c = dados.cartoes.find(x => x.id === $('compra-cartao').value) || dados.cartoes[0];
     if (!$('compra-texto').value.trim() || !c) {
-      $('compra-preview').textContent = { nova: 'Valor, o que foi e parcelas. Ex: 10x de 30 tênis', andamento: 'Para compra antiga: valor da parcela e em qual parcela está.', fixa: 'Cobrança que vem todo mês no cartão.' }[tipoCompra];
+      $('compra-preview').textContent = { nova: 'Digite o valor e o que foi, e escolha as parcelas.', andamento: 'Para compra antiga: valor da parcela e em qual parcela está.', fixa: 'Cobrança que vem todo mês no cartão.' }[tipoCompra];
       $('compra-salvar').disabled = true; return;
     }
     const m = montarCompra(c);
@@ -538,6 +551,7 @@
     const compra = Object.assign({ id: novoId('b'), cartaoId: c.id }, m.compra);
     dados.compras.push(compra);
     $('compra-texto').value = ''; $('compra-k').value = ''; $('compra-n').value = '';
+    vezes = 1; base = 'total'; $('compra-vezes-n').value = ''; pintarVezes();
     tipoCompra = 'nova'; mostrarTipoCompra();
     salvar(); desenharTudo();
     aviso(`✓ ${compra.descricao} salvo no ${c.nome}`, () => { dados.compras = dados.compras.filter(x => x.id !== compra.id); });
